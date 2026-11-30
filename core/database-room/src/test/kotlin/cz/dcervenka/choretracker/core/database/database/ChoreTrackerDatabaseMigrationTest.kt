@@ -24,6 +24,9 @@ private val SHIPPED_IDENTITY_HASHES = mapOf(
     11 to "d69d27eee21dc91313d5d6526d0e4645",
     12 to "56a074e85563215b2848185f8b1221fc",
     13 to "d725145128270e6144b967447320779e",
+    14 to "efe5ee8757b90e5d958c173d97ad214a",
+    15 to "6849338f8f8d4eb9d211b0bd6fb97ccc",
+    16 to "2ce7b20616fe680ff800d973abfc0e3a",
 )
 
 // Robolectric 4.16.1's newest supported SDK is 36; targetSdk is 37, ahead of what
