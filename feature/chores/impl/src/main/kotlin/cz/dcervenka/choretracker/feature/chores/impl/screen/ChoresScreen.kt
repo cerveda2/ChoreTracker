@@ -1,5 +1,6 @@
 package cz.dcervenka.choretracker.feature.chores.impl.screen
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,6 @@ import cz.dcervenka.choretracker.core.design.performance.TrackScreenLoad
 import cz.dcervenka.choretracker.core.design.rememberSaveableStringList
 import cz.dcervenka.choretracker.core.design.toStringRes
 import cz.dcervenka.choretracker.core.model.chore.Chore
-import cz.dcervenka.choretracker.core.model.chore.ChoreCategory
 import cz.dcervenka.choretracker.core.model.stats.ChoreStatus
 import cz.dcervenka.choretracker.feature.chores.impl.contract.ChoreFilter
 import cz.dcervenka.choretracker.feature.chores.impl.contract.ChoresUiEvent
@@ -225,8 +225,8 @@ fun ChoresScreen(
                     onFilterChanged = { onIntent(ChoresUiIntent.FilterChanged(it)) },
                     modifier = Modifier.padding(horizontal = spacing.large, vertical = spacing.small),
                 )
-                val groups = groupChores(uiState)
-                if (groups.isEmpty()) {
+                val sections = groupChores(uiState)
+                if (sections.isEmpty()) {
                     val (emptyTitle, emptyMessage) = if (uiState.chores.isEmpty()) {
                         stringResource(R.string.chores_empty_title) to stringResource(R.string.chores_empty_message)
                     } else {
@@ -249,10 +249,9 @@ fun ChoresScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(spacing.large),
                     ) {
-                        groups.forEach { (category, entries) ->
-                            item(key = "group-${category?.name ?: "personal"}") {
+                        sections.forEach { (key, title, entries) ->
+                            item(key = "group-$key") {
                                 Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                                    val title = category?.toStringRes() ?: R.string.chore_personal_label
                                     SectionHeader(title = stringResource(title))
                                     ListGroup {
                                         @Composable
@@ -485,19 +484,15 @@ private fun ChoreFilterRow(
 }
 
 private sealed interface ChoreListEntry {
-    val sortName: String
+    data class Single(val chore: Chore) : ChoreListEntry
 
-    data class Single(val chore: Chore) : ChoreListEntry {
-        override val sortName get() = chore.name
-    }
-
-    data class Group(val name: String, val chores: List<Chore>) : ChoreListEntry {
-        override val sortName get() = name
-    }
+    data class Group(val name: String, val chores: List<Chore>) : ChoreListEntry
 }
 
-// A null category is the section of the user's personal chores, listed first.
-private fun groupChores(uiState: ChoresUiState): List<Pair<ChoreCategory?, List<ChoreListEntry>>> {
+private data class ChoreSection(val key: String, @StringRes val title: Int, val entries: List<ChoreListEntry>)
+
+// The user's personal chores come first, then groups, which can mix categories, then the categories.
+private fun groupChores(uiState: ChoresUiState): List<ChoreSection> {
     val base = if (uiState.query.isBlank()) {
         uiState.chores
     } else {
@@ -514,25 +509,19 @@ private fun groupChores(uiState: ChoresUiState): List<Pair<ChoreCategory?, List<
         }
         ChoreFilter.PAUSED -> base.filter { !it.isActive }
     }
-    // A group sits in the section most of its chores belong to, counting the ones filtered out too, so
-    // filtering doesn't move it.
-    val groupCategories = uiState.chores.byGroup().mapValues { (_, chores) ->
-        val counts = chores.groupingBy { it.category }.eachCount()
-        ChoreCategory.entries.maxBy { counts[it] ?: 0 }
-    }
-    val (personal, household) = filtered.partition { it.isPersonal }
-    val singles = household.filter { it.groupName == null }
-        .map { it.category to ChoreListEntry.Single(it) }
-    val groups = household.byGroup()
-        .map { (name, chores) -> groupCategories.getValue(name) to ChoreListEntry.Group(name, chores.sortedBy { it.name }) }
-    val sections = (singles + groups)
-        .groupBy({ it.first }, { it.second })
-        .toSortedMap(compareBy { it.ordinal })
-        .map { (category, entries) -> category to entries.sortedBy { it.sortName } }
-    return if (personal.isEmpty()) {
-        sections
-    } else {
-        listOf(null to personal.sortedBy { it.name }.map(ChoreListEntry::Single)) + sections
+    val (personal, household) = filtered.sortedBy { it.name }.partition { it.isPersonal }
+    val groups = household.byGroup().toSortedMap().map { (name, chores) -> ChoreListEntry.Group(name, chores) }
+    return buildList {
+        if (personal.isNotEmpty()) {
+            add(ChoreSection("personal", R.string.chore_personal_label, personal.map(ChoreListEntry::Single)))
+        }
+        if (groups.isNotEmpty()) add(ChoreSection("groups", R.string.chores_groups_section, groups))
+        household.filter { it.groupName == null }
+            .groupBy { it.category }
+            .toSortedMap(compareBy { it.ordinal })
+            .forEach { (category, chores) ->
+                add(ChoreSection(category.name, category.toStringRes(), chores.map(ChoreListEntry::Single)))
+            }
     }
 }
 
