@@ -37,7 +37,7 @@ class RefreshHouseholdUseCaseTest {
         MockKAnnotations.init(this)
         every { authRepository.authState } returns authStateFlow
         coEvery { syncRepository.syncPendingOperations() } returns AppResult.Success(Unit)
-        coEvery { syncRepository.restoreHouseholdForUser(any()) } returns AppResult.Success(true)
+        coEvery { syncRepository.restoreHouseholdForUser(any(), any()) } returns AppResult.Success(true)
         useCase = RefreshHouseholdUseCase(authRepository, syncRepository)
     }
 
@@ -46,7 +46,7 @@ class RefreshHouseholdUseCaseTest {
         val result = useCase()
 
         coVerify(exactly = 1) { syncRepository.syncPendingOperations() }
-        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1") }
+        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1", waitForPersonalChores = true) }
         assertThat(result).isInstanceOf(AppResult.Success::class.java)
     }
 
@@ -58,7 +58,7 @@ class RefreshHouseholdUseCaseTest {
 
         val result = useCase()
 
-        coVerify(exactly = 0) { syncRepository.restoreHouseholdForUser(any()) }
+        coVerify(exactly = 0) { syncRepository.restoreHouseholdForUser(any(), any()) }
         assertThat(result).isInstanceOf(AppResult.Success::class.java)
     }
 
@@ -68,7 +68,7 @@ class RefreshHouseholdUseCaseTest {
 
         val result = useCase()
 
-        coVerify(exactly = 0) { syncRepository.restoreHouseholdForUser(any()) }
+        coVerify(exactly = 0) { syncRepository.restoreHouseholdForUser(any(), any()) }
         assertThat(result).isInstanceOf(AppResult.Success::class.java)
     }
 
@@ -81,12 +81,12 @@ class RefreshHouseholdUseCaseTest {
         authStateFlow.value = sampleAuthenticatedState()
 
         assertThat(result.await()).isInstanceOf(AppResult.Success::class.java)
-        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1") }
+        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1", waitForPersonalChores = true) }
     }
 
     @Test
     fun `surfaces an error from the restore`() = runTest {
-        coEvery { syncRepository.restoreHouseholdForUser(any()) } returns AppResult.Error(AppError.NETWORK)
+        coEvery { syncRepository.restoreHouseholdForUser(any(), any()) } returns AppResult.Error(AppError.NETWORK)
 
         val result = useCase()
 
@@ -100,7 +100,7 @@ class RefreshHouseholdUseCaseTest {
 
         val result = useCase()
 
-        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1") }
+        coVerify(exactly = 1) { syncRepository.restoreHouseholdForUser("user-1", waitForPersonalChores = true) }
         assertThat(result).isInstanceOf(AppResult.Error::class.java)
         assertThat((result as AppResult.Error).error).isEqualTo(AppError.SYNC_PARTIALLY_FAILED)
     }
@@ -108,7 +108,7 @@ class RefreshHouseholdUseCaseTest {
     @Test
     fun `a pull failure takes precedence over a push failure`() = runTest {
         coEvery { syncRepository.syncPendingOperations() } returns AppResult.Error(AppError.SYNC_PARTIALLY_FAILED)
-        coEvery { syncRepository.restoreHouseholdForUser(any()) } returns AppResult.Error(AppError.NETWORK)
+        coEvery { syncRepository.restoreHouseholdForUser(any(), any()) } returns AppResult.Error(AppError.NETWORK)
 
         val result = useCase()
 

@@ -19,7 +19,8 @@ class RefreshHouseholdUseCase @Inject constructor(
         val pushResult = syncRepository.syncPendingOperations()
         val user = (authRepository.authState.first { it !is AuthState.Initializing } as? AuthState.Authenticated)?.user
         if (user == null || user.isPreview) return pushResult
-        return when (val pullResult = syncRepository.restoreHouseholdForUser(user.id)) {
+        // Waits for personal chores too, so the reminder doesn't list one already done on another device.
+        return when (val pullResult = syncRepository.restoreHouseholdForUser(user.id, waitForPersonalChores = true)) {
             is AppResult.Error -> AppResult.Error(pullResult.error, pullResult.cause)
             is AppResult.Success -> pushResult
         }

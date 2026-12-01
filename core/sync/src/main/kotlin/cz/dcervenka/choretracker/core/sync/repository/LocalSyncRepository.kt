@@ -269,8 +269,9 @@ class LocalSyncRepository @Inject constructor(
         )
     }
 
-    override suspend fun restoreHouseholdForUser(userId: String): AppResult<Boolean> =
-        performanceMonitor.measure(PerformanceTraceName.HOUSEHOLD_RESTORE) {
+    override suspend fun restoreHouseholdForUser(userId: String, waitForPersonalChores: Boolean): AppResult<Boolean> {
+        val personalRestore = syncScope.launch { restorePersonalChores(userId) }
+        return performanceMonitor.measure(PerformanceTraceName.HOUSEHOLD_RESTORE) {
             Timber.d("restoreHouseholdForUser: userId=$userId")
             when (val result = remoteHouseholdDataSource.fetchHouseholdSnapshot(userId)) {
                 is AppResult.Error -> {
@@ -301,10 +302,11 @@ class LocalSyncRepository @Inject constructor(
                     }
                 }
             }
-        }.also { syncScope.launch { restorePersonalChores(userId) } }
+        }.also { if (waitForPersonalChores) personalRestore.join() }
+    }
 
-    // Not tied to the household, so it runs whatever the household restore found, and nothing waits for it; a failure
-    // only leaves the local copy as it was.
+    // Not tied to the household, so it runs whatever the household restore found, and only a refresh waits for it; a
+    // failure only leaves the local copy as it was.
     private suspend fun restorePersonalChores(userId: String) {
         when (val result = remoteHouseholdDataSource.fetchPersonalSnapshot(userId)) {
             is AppResult.Error -> Timber.w("restorePersonalChores: fetch failed - ${result.error}")
