@@ -98,7 +98,7 @@ class AuthViewModel @Inject constructor(
                 }
                 PreparedSubmission(
                     workingMessage = application.getString(R.string.auth_signing_in),
-                    execute = { signInUseCase(state.email, state.password) },
+                    execute = { signInUseCase(state.email.trim(), state.password) },
                 )
             }
             is AuthUiIntent.ForgotPasswordClicked -> submit(isPasswordReset = true) { state ->
@@ -116,7 +116,7 @@ class AuthViewModel @Inject constructor(
                 }
                 PreparedSubmission(
                     workingMessage = application.getString(R.string.auth_creating_account),
-                    execute = { signUpUseCase(state.email, state.password, state.displayName) },
+                    execute = { signUpUseCase(state.email.trim(), state.password, state.displayName) },
                 )
             }
             AuthUiIntent.ContinuePreviewClicked -> submit { state ->

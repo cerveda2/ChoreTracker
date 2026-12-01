@@ -136,6 +136,7 @@ fun AuthScreen(
                         capitalization = KeyboardCapitalization.Words,
                         autoCorrectEnabled = true,
                     ),
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -148,6 +149,7 @@ fun AuthScreen(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrectEnabled = false,
                 ),
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -182,6 +184,7 @@ fun AuthScreen(
                         )
                     }
                 },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (uiState.authMode == AuthMode.SIGN_IN) {

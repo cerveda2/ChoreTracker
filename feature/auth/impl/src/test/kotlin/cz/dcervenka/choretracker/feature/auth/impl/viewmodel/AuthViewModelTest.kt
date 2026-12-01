@@ -193,6 +193,25 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun `sign in and sign up trim the entered email but not the password`() = runTest(coroutineRule.dispatcher) {
+        val viewModel = createViewModel()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        viewModel.dispatch(AuthUiIntent.EmailChanged(" dana@example.com "))
+        viewModel.dispatch(AuthUiIntent.PasswordChanged(" password123 "))
+        viewModel.dispatch(AuthUiIntent.DisplayNameChanged("Dana"))
+        viewModel.dispatch(AuthUiIntent.SignInClicked)
+        advanceUntilIdle()
+        viewModel.dispatch(AuthUiIntent.SignUpClicked)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { signInUseCase("dana@example.com", " password123 ") }
+        coVerify(exactly = 1) { signUpUseCase("dana@example.com", " password123 ", "Dana") }
+    }
+
+    @Test
     fun `forgot password shows no confirmation once the email changed while sending`() = runTest(
         coroutineRule.dispatcher,
     ) {
