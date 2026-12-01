@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.R
+import cz.dcervenka.choretracker.core.design.components.ChoreGroupLabel
 import cz.dcervenka.choretracker.core.design.components.ChoreListRow
 import cz.dcervenka.choretracker.core.design.components.CountBadge
 import cz.dcervenka.choretracker.core.design.components.DoneButton
@@ -58,8 +59,11 @@ internal fun AskedOfYouSection(
                         )
                     },
                     belowSubtitle = {
-                        TextButton(onClick = { onDecline(item.id) }, contentPadding = PaddingValues(0.dp)) {
-                            Text(stringResource(R.string.dashboard_request_decline))
+                        Column {
+                            item.groupName?.let { ChoreGroupLabel(groupName = it) }
+                            TextButton(onClick = { onDecline(item.id) }, contentPadding = PaddingValues(0.dp)) {
+                                Text(stringResource(R.string.dashboard_request_decline))
+                            }
                         }
                     },
                 )
@@ -90,6 +94,7 @@ internal fun WaitingOnSection(items: List<ChoreRequestItem>, onCancel: (requestI
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
+                    belowSubtitle = item.groupName?.let { { ChoreGroupLabel(groupName = it) } },
                     trailing = if (item.declined) {
                         null
                     } else {

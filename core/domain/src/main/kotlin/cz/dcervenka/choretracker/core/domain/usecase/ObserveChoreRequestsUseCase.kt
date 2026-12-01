@@ -50,6 +50,7 @@ class ObserveChoreRequestsUseCase @Inject constructor(
                 note = note,
                 createdAt = createdAt,
                 declined = state == ChoreRequestState.DECLINED,
+                groupName = chore.groupName,
             )
         }
         if (me == null) {
