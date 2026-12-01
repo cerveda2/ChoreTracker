@@ -70,6 +70,36 @@ class SchedulePeriodTest {
     }
 
     @Test
+    fun `a new weekly chore first done late is still due on its next day`() {
+        val createdWednesday = chore(
+            scheduleWeekdays = setOf(DayOfWeek.TUESDAY),
+            frequencyDays = 7,
+            createdAt = "2026-03-11T09:00:00Z",
+        )
+        val doneSaturday = listOf(completion("2026-03-21T10:00:00Z"))
+
+        val tuesday = staleness(createdWednesday, doneSaturday, today = date(24))
+
+        assertThat(tuesday.dueInDays).isEqualTo(0)
+        assertThat(tuesday.status).isEqualTo(ChoreStatus.NEEDS_ATTENTION)
+    }
+
+    @Test
+    fun `a scheduled day before the chore was created isn't missed`() {
+        val createdWednesday = chore(
+            scheduleWeekdays = setOf(DayOfWeek.TUESDAY),
+            frequencyDays = 7,
+            createdAt = "2026-03-18T09:00:00Z",
+        )
+        val doneSaturday = listOf(completion("2026-03-21T10:00:00Z"))
+
+        val tuesday = staleness(createdWednesday, doneSaturday, today = date(24))
+
+        assertThat(tuesday.dueInDays).isEqualTo(7)
+        assertThat(tuesday.status).isEqualTo(ChoreStatus.OK)
+    }
+
+    @Test
     fun `a month day the month doesn't have falls on its last day`() {
         val thirtyFirst = ChoreSchedule.MonthDay(31)
 
@@ -118,12 +148,16 @@ class SchedulePeriodTest {
             today = today,
         ).single()
 
-    private fun chore(scheduleWeekdays: Set<DayOfWeek>, frequencyDays: Int) = Chore(
+    private fun chore(
+        scheduleWeekdays: Set<DayOfWeek>,
+        frequencyDays: Int,
+        createdAt: String = "2026-01-01T09:00:00Z",
+    ) = Chore(
         id = "chore-bins",
         householdId = "household-1",
         name = "Bins",
         isActive = true,
-        createdAt = Instant.parse("2026-01-01T09:00:00Z"),
+        createdAt = Instant.parse(createdAt),
         frequencyDays = frequencyDays,
         scheduleWeekdays = scheduleWeekdays,
     )
