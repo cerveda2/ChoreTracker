@@ -52,11 +52,15 @@ import cz.dcervenka.choretracker.core.model.chore.ChoreCategory
 import cz.dcervenka.choretracker.core.model.chore.ChoreSchedule
 import cz.dcervenka.choretracker.core.model.household.HouseholdMember
 import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,7 +128,7 @@ fun LogCompletionSheet(
                         completedAt = datePickerState.selectedDateMillis?.let { millis ->
                             Instant.fromEpochMilliseconds(millis)
                                 .toLocalDateTime(TimeZone.UTC).date
-                                .atStartOfDayIn(timeZone)
+                                .completionInstant(today, timeZone)
                         }
                         showDatePicker = false
                     },
@@ -235,7 +239,7 @@ fun LogCompletionSheet(
                     )
                     ChoreChip(
                         selected = isYesterday,
-                        onClick = { completedAt = yesterday.atStartOfDayIn(timeZone) },
+                        onClick = { completedAt = yesterday.completionInstant(today, timeZone) },
                         label = stringResource(R.string.log_sheet_yesterday),
                     )
                     ChoreChip(
@@ -306,6 +310,11 @@ private fun choreMetaLine(
     } ?: stringResource(R.string.log_sheet_meta_never_done)
     return listOfNotNull(categoryLabel, frequency, lastDone).joinToString(" · ")
 }
+
+// A past day is stamped at its end, so the completion still comes after anything else that day, such as a request
+// to do the chore or the start of a rotation. Today is left to the confirm time.
+private fun LocalDate.completionInstant(today: LocalDate, timeZone: TimeZone): Instant? =
+    if (this >= today) null else plus(1, DateTimeUnit.DAY).atStartOfDayIn(timeZone) - 1.seconds
 
 @Preview(showBackground = true)
 @Composable
