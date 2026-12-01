@@ -163,6 +163,7 @@ fun DashboardScreen(
     } else {
         val categoryByChoreId = snapshot.activeChores.associate { it.id to it.category }
         val personalChoreIds = snapshot.activeChores.filter { it.isPersonal }.mapTo(mutableSetOf()) { it.id }
+        val groupByChoreId = snapshot.activeChores.mapNotNull { chore -> chore.groupName?.let { chore.id to it } }.toMap()
         val overdueItems = snapshot.staleChores.filter { it.status == ChoreStatus.NEEDS_ATTENTION }
         val dueSoonItems = snapshot.staleChores.filter {
             it.status == ChoreStatus.SOON || it.status == ChoreStatus.NEVER
@@ -296,6 +297,7 @@ fun DashboardScreen(
                                 nudges = uiState.nudges,
                                 onRemind = { onIntent(DashboardUiIntent.Remind(it)) },
                                 personalChoreIds = personalChoreIds,
+                                groupByChoreId = groupByChoreId,
                             )
                         }
                         item {
@@ -307,6 +309,7 @@ fun DashboardScreen(
                                 nudges = uiState.nudges,
                                 onRemind = { onIntent(DashboardUiIntent.Remind(it)) },
                                 personalChoreIds = personalChoreIds,
+                                groupByChoreId = groupByChoreId,
                             )
                         }
                     }

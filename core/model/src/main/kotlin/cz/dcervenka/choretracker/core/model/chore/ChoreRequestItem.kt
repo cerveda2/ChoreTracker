@@ -14,6 +14,7 @@ data class ChoreRequestItem(
     val note: String?,
     val createdAt: Instant,
     val declined: Boolean = false,
+    val groupName: String? = null,
 )
 
 data class ChoreRequests(

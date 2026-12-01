@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.R
+import cz.dcervenka.choretracker.core.design.components.ChoreGroupLabel
 import cz.dcervenka.choretracker.core.design.components.ChoreListRow
 import cz.dcervenka.choretracker.core.design.components.CountBadge
 import cz.dcervenka.choretracker.core.design.components.DoneButton
@@ -38,6 +39,7 @@ internal fun OverdueSection(
     nudges: Map<String, Nudge>,
     onRemind: (String) -> Unit,
     personalChoreIds: Set<String>,
+    groupByChoreId: Map<String, String>,
 ) {
     if (items.isEmpty()) return
     val spacing = LocalSpacing.current
@@ -66,15 +68,12 @@ internal fun OverdueSection(
                     },
                     onClick = { onQuickLog(stale.choreId) },
                     onLongClick = { onOpenSheet(stale.choreId) },
-                    belowSubtitle = if (stale.choreId in personalChoreIds) {
-                        { PersonalChoreLabel() }
-                    } else {
-                        nudges[stale.choreId]?.let { nudge ->
-                            {
-                                NudgeAction(nudge = nudge, onRemind = { onRemind(stale.choreId) })
-                            }
-                        }
-                    },
+                    belowSubtitle = staleRowLabels(
+                        personal = stale.choreId in personalChoreIds,
+                        groupName = groupByChoreId[stale.choreId],
+                        nudge = nudges[stale.choreId],
+                        onRemind = { onRemind(stale.choreId) },
+                    ),
                 )
             }
         }
@@ -100,6 +99,7 @@ internal fun DueSoonSection(
     nudges: Map<String, Nudge>,
     onRemind: (String) -> Unit,
     personalChoreIds: Set<String>,
+    groupByChoreId: Map<String, String>,
 ) {
     if (items.isEmpty()) return
     val spacing = LocalSpacing.current
@@ -125,15 +125,12 @@ internal fun DueSoonSection(
                     },
                     onClick = { onQuickLog(stale.choreId) },
                     onLongClick = { onOpenSheet(stale.choreId) },
-                    belowSubtitle = if (stale.choreId in personalChoreIds) {
-                        { PersonalChoreLabel() }
-                    } else {
-                        nudges[stale.choreId]?.let { nudge ->
-                            {
-                                NudgeAction(nudge = nudge, onRemind = { onRemind(stale.choreId) })
-                            }
-                        }
-                    },
+                    belowSubtitle = staleRowLabels(
+                        personal = stale.choreId in personalChoreIds,
+                        groupName = groupByChoreId[stale.choreId],
+                        nudge = nudges[stale.choreId],
+                        onRemind = { onRemind(stale.choreId) },
+                    ),
                 )
             }
         }
@@ -151,6 +148,23 @@ private fun dueSoonSubtitle(stale: ChoreStaleness): String {
         stringResource(R.string.dashboard_did_it_last, name)
     }
     return listOfNotNull(dueLabel, lastByLabel).joinToString(" · ")
+}
+
+// Personal chores can't be grouped or rotate, so "Only you" never shares a row with the others.
+private fun staleRowLabels(
+    personal: Boolean,
+    groupName: String?,
+    nudge: Nudge?,
+    onRemind: () -> Unit,
+): (@Composable () -> Unit)? {
+    if (!personal && groupName == null && nudge == null) return null
+    return {
+        Column {
+            if (personal) PersonalChoreLabel()
+            groupName?.let { ChoreGroupLabel(groupName = it) }
+            nudge?.let { NudgeAction(nudge = it, onRemind = onRemind) }
+        }
+    }
 }
 
 @Composable

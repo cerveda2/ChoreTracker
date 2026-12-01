@@ -3,6 +3,7 @@ package cz.dcervenka.choretracker.core.domain.usecase
 import com.google.common.truth.Truth.assertThat
 import cz.dcervenka.choretracker.core.data.contract.ChoreRequestRepository
 import cz.dcervenka.choretracker.core.data.contract.StatsRepository
+import cz.dcervenka.choretracker.core.model.chore.Chore
 import cz.dcervenka.choretracker.core.model.chore.ChoreCompletion
 import cz.dcervenka.choretracker.core.model.chore.ChoreRequest
 import cz.dcervenka.choretracker.core.model.chore.ChoreRequestState
@@ -49,13 +50,14 @@ class ObserveChoreRequestsUseCaseTest {
         requests: List<ChoreRequest>,
         completions: List<ChoreCompletion> = emptyList(),
         members: List<HouseholdMember> = sampleMembers(),
+        chore: Chore = sampleChore(),
     ) = run {
         val repository = mockk<ChoreRequestRepository> {
             every { observeRequests("household-1") } returns flowOf(requests)
         }
         val stats = mockk<StatsRepository> {
             every { observeHouseholdStatsInput("household-1") } returns flowOf(
-                HouseholdStatsInput(sampleHousehold(), members, listOf(sampleChore()), completions),
+                HouseholdStatsInput(sampleHousehold(), members, listOf(chore), completions),
             )
         }
         ObserveChoreRequestsUseCase(repository, stats, FixedClock(now))("household-1")
@@ -70,6 +72,17 @@ class ObserveChoreRequestsUseCaseTest {
         assertThat(result.askedOfMe.single().choreName).isEqualTo("Kitchen")
         assertThat(result.waitingOn.map { it.id }).containsExactly("out")
         assertThat(result.waitingOn.single().otherMemberName).isEqualTo("Alex")
+    }
+
+    @Test
+    fun `carries the chore's group so same-named chores can be told apart`() = runTest {
+        val result = observe(
+            listOf(request("in"), request("out", from = "member-1", to = "member-2")),
+            chore = sampleChore().copy(groupName = "Bathroom"),
+        ).first()
+
+        assertThat(result.askedOfMe.single().groupName).isEqualTo("Bathroom")
+        assertThat(result.waitingOn.single().groupName).isEqualTo("Bathroom")
     }
 
     @Test
