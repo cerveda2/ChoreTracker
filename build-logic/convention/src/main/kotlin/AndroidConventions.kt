@@ -17,6 +17,7 @@ internal val Project.libsCatalog: VersionCatalog
 
 private fun ApplicationExtension.configureCommon() {
     compileSdk = SdkVersion.COMPILE_SDK
+    compileSdkMinor = SdkVersion.COMPILE_SDK_MINOR
 
     defaultConfig {
         minSdk = SdkVersion.MIN_SDK
@@ -30,6 +31,7 @@ private fun ApplicationExtension.configureCommon() {
 
 private fun LibraryExtension.configureCommon() {
     compileSdk = SdkVersion.COMPILE_SDK
+    compileSdkMinor = SdkVersion.COMPILE_SDK_MINOR
 
     defaultConfig {
         minSdk = SdkVersion.MIN_SDK
