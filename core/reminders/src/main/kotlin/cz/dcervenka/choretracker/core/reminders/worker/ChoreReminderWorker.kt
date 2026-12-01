@@ -78,7 +78,7 @@ class ChoreReminderWorker @AssistedInject constructor(
             staleChores.size,
         )
         val style = NotificationCompat.InboxStyle()
-        staleChores.forEach { style.addLine(it.choreName) }
+        staleChores.forEach { style.addLine(listOfNotNull(it.choreName, it.groupName).joinToString(" · ")) }
 
         val builder = NotificationCompat.Builder(applicationContext, CHORE_REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_reminder_notification)

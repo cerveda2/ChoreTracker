@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.R
+import cz.dcervenka.choretracker.core.design.components.ChoreGroupLabel
 import cz.dcervenka.choretracker.core.design.components.ChoreListRow
 import cz.dcervenka.choretracker.core.design.components.ChoreScaffold
 import cz.dcervenka.choretracker.core.design.components.ChoreTopAppBar
@@ -151,6 +152,7 @@ fun LogChoreScreen(
                                         title = chore.name,
                                         subtitle = hint,
                                         onClick = { openLogSheet(chore.id) },
+                                        belowSubtitle = chore.groupName?.let { { ChoreGroupLabel(groupName = it) } },
                                     )
                                 }
                             }
@@ -171,6 +173,7 @@ fun LogChoreScreen(
                                         leading = { IconCircle(icon = category.toIcon()) },
                                         title = chore.name,
                                         onClick = { openLogSheet(chore.id) },
+                                        belowSubtitle = chore.groupName?.let { { ChoreGroupLabel(groupName = it) } },
                                     )
                                 }
                             }

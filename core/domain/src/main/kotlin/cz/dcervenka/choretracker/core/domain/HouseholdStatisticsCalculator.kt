@@ -357,6 +357,7 @@ class HouseholdStatisticsCalculator @Inject constructor() {
                     dueInDays = period?.let { today.daysUntil(it.due) },
                     periodDays = periodDays,
                     turn = computeTurn(chore, completions, memberMap),
+                    groupName = chore.groupName,
                 )
             }
     }
