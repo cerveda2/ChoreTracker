@@ -548,6 +548,15 @@ class HouseholdStatisticsCalculatorTest {
     }
 
     @Test
+    fun `staleness carries the chore's group`() {
+        val grouped = chores.map { if (it.id == "chore-dishes") it.copy(groupName = "Kitchen") else it }
+        val staleness = calculator.buildStaleness(grouped, emptyList(), members, timeZone, today)
+
+        assertThat(staleness.associate { it.choreId to it.groupName })
+            .containsAtLeast("chore-dishes", "Kitchen", "chore-vacuum", null)
+    }
+
+    @Test
     fun `lastCompletedByNames drops a participant who is no longer a current member`() {
         val completions = listOf(
             completion(

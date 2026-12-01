@@ -91,7 +91,7 @@ internal fun AskSheet(
                     ChoreChip(
                         selected = chore.id in choreIds,
                         onClick = { if (chore.id in choreIds) choreIds.remove(chore.id) else choreIds.add(chore.id) },
-                        label = chore.name,
+                        label = listOfNotNull(chore.name, chore.groupName).joinToString(" · "),
                         leadingIcon = { Icon(imageVector = chore.category.toIcon(), contentDescription = null) },
                     )
                 }

@@ -20,4 +20,6 @@ data class ChoreStaleness(
     val periodDays: Int? = null,
     // Null unless the chore rotates and at least one of its members is still in the household.
     val turn: ChoreTurn? = null,
+    // Tells same-named chores apart where only the name is shown, e.g. the daily reminder.
+    val groupName: String? = null,
 )
