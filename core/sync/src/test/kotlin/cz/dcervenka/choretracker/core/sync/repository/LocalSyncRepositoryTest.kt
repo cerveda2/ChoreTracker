@@ -46,6 +46,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.just
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -771,6 +772,24 @@ class LocalSyncRepositoryTest {
         coEvery { remoteHouseholdDataSource.fetchPersonalSnapshot("user-1") } coAnswers { awaitCancellation() }
 
         assertThat(repository.restoreHouseholdForUser("user-1")).isEqualTo(AppResult.Success(false))
+    }
+
+    @Test
+    fun `restoreHouseholdForUser waits for personal chores when asked to`() = runTest(coroutineRule.dispatcher) {
+        val personalFetched = CompletableDeferred<Unit>()
+        coEvery { remoteHouseholdDataSource.fetchHouseholdSnapshot("user-1") } returns AppResult.Success(null)
+        coEvery { remoteHouseholdDataSource.fetchPersonalSnapshot("user-1") } coAnswers {
+            personalFetched.await()
+            AppResult.Success(PersonalSnapshot(emptyList(), emptyList()))
+        }
+
+        val result = async { repository.restoreHouseholdForUser("user-1", waitForPersonalChores = true) }
+        advanceUntilIdle()
+        assertThat(result.isCompleted).isFalse()
+
+        personalFetched.complete(Unit)
+        advanceUntilIdle()
+        assertThat(result.await()).isEqualTo(AppResult.Success(false))
     }
 
     @Test
