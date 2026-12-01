@@ -330,12 +330,14 @@ class HouseholdStatisticsCalculator @Inject constructor() {
                 val daysSinceLastCompletion = lastCompletionDate?.daysUntil(today)
                 val schedule = chore.schedule
                 // Which day a completion counts for depends on the one before it, so the latest period folds them all.
+                // The first one follows the chore's creation, so a scheduled day it was never done on counts as missed.
+                val createdDate = chore.createdAt.toLocalDateTime(timeZone).date
                 val period = schedule?.let {
                     choreCompletions.map { completion -> completion.createdAt.toLocalDateTime(timeZone).date }
                         .distinct()
                         .sorted()
                         .fold(null as SchedulePeriod?) { previous, date ->
-                            schedule.periodFor(date, previous?.start)
+                            schedule.periodFor(date, previous?.start ?: createdDate)
                         }
                 }
                 val periodDays = period?.let { it.start.daysUntil(it.due) }
