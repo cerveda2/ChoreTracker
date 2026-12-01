@@ -134,6 +134,8 @@ internal fun ChoreEditorSheet(
     }?.takeIf { it.isValid }
     // "None" is a preset with no days; every other kind needs a valid value before saving.
     val scheduleComplete = scheduleKind == ScheduleKind.PRESET || schedule != null
+    // "New group" needs a name, or saving would quietly take the chore out of its group.
+    val groupComplete = personal || !newGroup || groupName != null
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -488,7 +490,7 @@ internal fun ChoreEditorSheet(
                                 personal,
                             )
                         },
-                        enabled = name.isNotBlank() && scheduleComplete,
+                        enabled = name.isNotBlank() && scheduleComplete && groupComplete,
                     )
                     if (chore != null && canDelete && onDelete != null) {
                         TextButton(
