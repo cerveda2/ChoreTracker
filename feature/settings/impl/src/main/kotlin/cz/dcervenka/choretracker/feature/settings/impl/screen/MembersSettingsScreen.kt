@@ -269,6 +269,7 @@ fun MembersSettingsScreen(
                                 autoCorrectEnabled = true,
                             ),
                             enabled = uiState.isManager,
+                            singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         PrimaryButton(

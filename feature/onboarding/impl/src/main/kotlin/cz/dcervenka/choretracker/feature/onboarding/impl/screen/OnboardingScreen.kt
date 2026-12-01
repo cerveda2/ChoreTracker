@@ -148,6 +148,7 @@ fun OnboardingScreen(
                         )
                     }
                 },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
@@ -199,6 +200,7 @@ private fun CreateHouseholdForm(
                     capitalization = KeyboardCapitalization.Words,
                     autoCorrectEnabled = true,
                 ),
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             if (uiState.canEditDisplayName) {
@@ -210,6 +212,7 @@ private fun CreateHouseholdForm(
                         capitalization = KeyboardCapitalization.Words,
                         autoCorrectEnabled = true,
                     ),
+                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
