@@ -169,6 +169,7 @@ class LocalSyncRepositoryMemberResyncTest {
         coEvery { memberDao.upsert(any()) } answers { memberRows[firstArg<MemberEntity>().id] = firstArg() }
         coEvery { memberDao.deleteById(any()) } answers { memberRows.remove(firstArg<String>()) }
         coEvery { pendingSyncOperationDao.getAll() } answers { pendingOps.toList() }
+        every { pendingSyncOperationDao.observeIsFirstUploadPending(any()) } returns MutableStateFlow(false)
         coEvery { pendingSyncOperationDao.delete(any()) } answers { pendingOps.removeAll { it.id == firstArg<String>() } }
         coEvery { completionParticipantDao.getParticipants("household-1") } returns emptyList()
         coEvery { completionDao.getCompletions("household-1") } returns emptyList()

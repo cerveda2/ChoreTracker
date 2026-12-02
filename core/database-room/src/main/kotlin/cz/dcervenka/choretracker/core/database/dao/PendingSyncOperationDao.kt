@@ -26,4 +26,15 @@ interface PendingSyncOperationDao {
 
     @Query("SELECT COUNT(*) FROM pending_sync_operations")
     fun observePendingCount(): Flow<Int>
+
+    // Only creating a household queues a household upsert, and it stays queued until the whole upload has landed.
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM pending_sync_operations
+            WHERE entityType = 'household' AND operationType = 'upsert' AND entityId = :householdId
+        )
+        """,
+    )
+    fun observeIsFirstUploadPending(householdId: String): Flow<Boolean>
 }
