@@ -1,5 +1,9 @@
 package cz.dcervenka.choretracker.feature.onboarding.impl.navigation
 
+object IntroDestination {
+    const val route = "intro"
+}
+
 // The nested graph wrapping all three screens below, so they can share one OnboardingViewModel
 // instance (see sharedOnboardingViewModel in OnboardingNavigation.kt) instead of each getting
 // its own via hiltViewModel()'s default per-destination scoping.

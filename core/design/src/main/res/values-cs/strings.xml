@@ -5,7 +5,7 @@
     <string name="nav_settings">Nastavení</string>
 
     <string name="auth_title">Chore Tracker</string>
-    <string name="auth_subtitle">Přehledné sledování domácích úkolů offline se statistikami v centru pozornosti.</string>
+    <string name="auth_subtitle">Dělte se o domácí úkoly spravedlivě a mějte přehled, co je potřeba udělat.</string>
     <string name="auth_firebase_not_configured">Firebase ještě není nakonfigurováno. Aplikaci si můžete prohlédnout v ukázkovém režimu.</string>
     <string name="auth_display_name">Zobrazované jméno</string>
     <string name="auth_email">E-mail</string>
@@ -26,6 +26,18 @@
     <string name="auth_validation_email_required">E-mail je povinný.</string>
     <string name="auth_validation_password_required">Heslo je povinné.</string>
     <string name="auth_validation_display_name_required">Zobrazované jméno je povinné.</string>
+
+    <string name="intro_skip">Přeskočit</string>
+    <string name="intro_next">Další</string>
+    <string name="intro_get_started">Začít</string>
+    <string name="intro_log_title">Zaznamenejte to jedním klepnutím</string>
+    <string name="intro_log_body">Mějte jeden společný seznam úkolů. Když je něco hotové, klepněte na fajfku a všichni uvidí, kdy se to dělalo naposledy a kdy to zase přijde na řadu.</string>
+    <string name="intro_balance_title">Mějte přehled, kdo dělá víc</string>
+    <string name="intro_balance_body">Chore Tracker počítá, co kdo udělal, takže je rozdělení práce jasně vidět a nikdo si to nemusí pamatovat.</string>
+    <string name="intro_share_title">Dělte se bez neustálého připomínání</string>
+    <string name="intro_share_body">Střídejte se, požádejte druhého, ať něco vezme za vás, a nechte si připomenout, co je potřeba udělat. Hlídání nechte na aplikaci.</string>
+    <string name="intro_sample_member_one">Jana</string>
+    <string name="intro_sample_member_two">Tomáš</string>
 
     <string name="onboarding_headline">Spravedlivé úkoly bez neustálého připomínání.</string>
     <string name="onboarding_body">Zaznamenejte splněné úkoly jedním klepnutím, sledujte, kdo dělá víc, a udržujte rovnováhu.</string>

@@ -1,6 +1,7 @@
 package cz.dcervenka.choretracker.viewmodel
 
 import com.google.common.truth.Truth.assertThat
+import cz.dcervenka.choretracker.core.domain.usecase.MarkIntroSeenUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveStartupDestinationUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveThemeSettingsUseCase
 import cz.dcervenka.choretracker.core.model.app.StartupDestination
@@ -8,8 +9,10 @@ import cz.dcervenka.choretracker.core.model.settings.ThemeSettings
 import cz.dcervenka.choretracker.core.test.rule.TestCoroutineRule
 import cz.dcervenka.choretracker.navigation.RootDestination
 import io.mockk.MockKAnnotations
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.impl.annotations.RelaxedMockK
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -30,6 +33,9 @@ class AppViewModelTest {
     @MockK
     lateinit var observeThemeSettingsUseCase: ObserveThemeSettingsUseCase
 
+    @RelaxedMockK
+    lateinit var markIntroSeenUseCase: MarkIntroSeenUseCase
+
     private val startupFlow = MutableStateFlow(StartupDestination.AUTH)
     private val themeSettingsFlow = MutableStateFlow(ThemeSettings())
 
@@ -46,6 +52,7 @@ class AppViewModelTest {
         val viewModel = AppViewModel(
             observeStartupDestinationUseCase = observeStartupDestinationUseCase,
             observeThemeSettingsUseCase = observeThemeSettingsUseCase,
+            markIntroSeenUseCase = markIntroSeenUseCase,
         )
 
         assertThat(viewModel.rootDestination.value).isEqualTo(RootDestination.Loading)
@@ -67,10 +74,28 @@ class AppViewModelTest {
     }
 
     @Test
+    fun `marks the intro seen once the user is signed in`() = runTest(coroutineRule.dispatcher) {
+        startupFlow.value = StartupDestination.INTRO
+        val viewModel = AppViewModel(
+            observeStartupDestinationUseCase = observeStartupDestinationUseCase,
+            observeThemeSettingsUseCase = observeThemeSettingsUseCase,
+            markIntroSeenUseCase = markIntroSeenUseCase,
+        )
+        advanceUntilIdle()
+        assertThat(viewModel.rootDestination.value).isEqualTo(RootDestination.Intro)
+        coVerify(exactly = 0) { markIntroSeenUseCase() }
+
+        startupFlow.value = StartupDestination.MAIN
+        advanceUntilIdle()
+        coVerify(exactly = 1) { markIntroSeenUseCase() }
+    }
+
+    @Test
     fun `isReady is false before first non-loading destination`() = runTest(coroutineRule.dispatcher) {
         val viewModel = AppViewModel(
             observeStartupDestinationUseCase = observeStartupDestinationUseCase,
             observeThemeSettingsUseCase = observeThemeSettingsUseCase,
+            markIntroSeenUseCase = markIntroSeenUseCase,
         )
 
         assertThat(viewModel.isReady.value).isFalse()
@@ -81,6 +106,7 @@ class AppViewModelTest {
         val viewModel = AppViewModel(
             observeStartupDestinationUseCase = observeStartupDestinationUseCase,
             observeThemeSettingsUseCase = observeThemeSettingsUseCase,
+            markIntroSeenUseCase = markIntroSeenUseCase,
         )
 
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

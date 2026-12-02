@@ -2,6 +2,7 @@ package cz.dcervenka.choretracker.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cz.dcervenka.choretracker.core.domain.usecase.MarkIntroSeenUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveStartupDestinationUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveThemeSettingsUseCase
 import cz.dcervenka.choretracker.core.model.app.StartupDestination
@@ -22,10 +23,12 @@ import javax.inject.Inject
 class AppViewModel @Inject constructor(
     observeStartupDestinationUseCase: ObserveStartupDestinationUseCase,
     observeThemeSettingsUseCase: ObserveThemeSettingsUseCase,
+    markIntroSeenUseCase: MarkIntroSeenUseCase,
 ) : ViewModel() {
     internal val rootDestination: StateFlow<RootDestination> = observeStartupDestinationUseCase()
         .map { destination ->
             when (destination) {
+                StartupDestination.INTRO -> RootDestination.Intro
                 StartupDestination.AUTH -> RootDestination.Auth
                 StartupDestination.ONBOARDING -> RootDestination.Onboarding
                 StartupDestination.MAIN -> RootDestination.Main
@@ -51,6 +54,11 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch {
             rootDestination.first { it != RootDestination.Loading }
             _isReady.value = true
+        }
+        // Someone who updated while signed in already knows the app, so signing out later skips the intro.
+        viewModelScope.launch {
+            rootDestination.first { it == RootDestination.Onboarding || it == RootDestination.Main }
+            markIntroSeenUseCase()
         }
     }
 }

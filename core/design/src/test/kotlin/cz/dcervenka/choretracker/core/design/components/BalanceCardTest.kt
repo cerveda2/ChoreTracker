@@ -1,4 +1,4 @@
-package cz.dcervenka.choretracker.feature.dashboard.impl.screen
+package cz.dcervenka.choretracker.core.design.components
 
 import com.google.common.truth.Truth.assertThat
 import cz.dcervenka.choretracker.core.model.household.HouseholdMember

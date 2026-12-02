@@ -40,6 +40,7 @@ import cz.dcervenka.choretracker.core.design.LocalMemberPalette
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.PreviewData
 import cz.dcervenka.choretracker.core.design.R
+import cz.dcervenka.choretracker.core.design.components.BalanceCard
 import cz.dcervenka.choretracker.core.design.components.ChoreLargeTopBar
 import cz.dcervenka.choretracker.core.design.components.ChoreScaffold
 import cz.dcervenka.choretracker.core.design.components.EmptyState

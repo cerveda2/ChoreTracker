@@ -14,4 +14,6 @@ dependencies {
     implementation(projects.core.model)
     implementation(projects.core.formatters)
     implementation(libs.kotlinx.datetime)
+    testImplementation(libs.junit4)
+    testImplementation(libs.google.truth)
 }

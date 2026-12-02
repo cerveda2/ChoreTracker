@@ -49,6 +49,7 @@ import cz.dcervenka.choretracker.feature.chores.impl.navigation.ChoresDestinatio
 import cz.dcervenka.choretracker.feature.chores.impl.navigation.choresScreen
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.DashboardDestination
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.dashboardScreen
+import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.introScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.onboardingScreen
 import cz.dcervenka.choretracker.feature.settings.impl.navigation.SettingsDestination
 import cz.dcervenka.choretracker.feature.settings.impl.navigation.settingsScreen
@@ -188,6 +189,7 @@ fun ChoreTrackerRoot(
                     popEnterTransition = { fadeIn(tween(300)) },
                     popExitTransition = { fadeOut(tween(300)) },
                 ) {
+                    introScreen()
                     authScreen()
                     onboardingScreen(navController = navController)
                     dashboardScreen(

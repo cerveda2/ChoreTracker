@@ -10,6 +10,7 @@ import cz.dcervenka.choretracker.core.data.contract.ChoreCompletionRepository
 import cz.dcervenka.choretracker.core.data.contract.ChoreRepository
 import cz.dcervenka.choretracker.core.data.contract.ChoreRequestRepository
 import cz.dcervenka.choretracker.core.data.contract.HouseholdRepository
+import cz.dcervenka.choretracker.core.data.contract.IntroRepository
 import cz.dcervenka.choretracker.core.data.contract.InviteNotificationSettingsRepository
 import cz.dcervenka.choretracker.core.data.contract.NotificationsBannerRepository
 import cz.dcervenka.choretracker.core.data.contract.PushTokenRepository
@@ -18,6 +19,7 @@ import cz.dcervenka.choretracker.core.data.contract.RequestNotificationSettingsR
 import cz.dcervenka.choretracker.core.data.contract.StatsRepository
 import cz.dcervenka.choretracker.core.data.contract.ThemeSettingsRepository
 import cz.dcervenka.choretracker.core.data.contract.UpdatePromptRepository
+import cz.dcervenka.choretracker.core.data.repository.DataStoreIntroRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreInviteNotificationSettingsRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreNotificationsBannerRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreReminderSettingsRepository
@@ -63,6 +65,10 @@ annotation class NotificationsBannerDataStore
 @Qualifier
 @Retention(AnnotationRetention.RUNTIME)
 annotation class UpdatePromptDataStore
+
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class IntroDataStore
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -112,6 +118,9 @@ abstract class DataRepositoryModule {
 
     @Binds
     abstract fun bindUpdatePromptRepository(impl: DataStoreUpdatePromptRepository): UpdatePromptRepository
+
+    @Binds
+    abstract fun bindIntroRepository(impl: DataStoreIntroRepository): IntroRepository
 
     // Bound by core/notifications; optional so that module stays removable on its own.
     @BindsOptionalOf
@@ -167,6 +176,14 @@ abstract class DataRepositoryModule {
         fun provideUpdatePromptDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
             PreferenceDataStoreFactory.create(
                 produceFile = { context.preferencesDataStoreFile("update_prompt") },
+            )
+
+        @Provides
+        @Singleton
+        @IntroDataStore
+        fun provideIntroDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(
+                produceFile = { context.preferencesDataStoreFile("intro") },
             )
     }
 }
