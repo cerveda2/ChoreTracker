@@ -47,6 +47,7 @@ import cz.dcervenka.choretracker.core.updates.ui.InAppUpdatePrompt
 import cz.dcervenka.choretracker.feature.auth.impl.navigation.authScreen
 import cz.dcervenka.choretracker.feature.chores.impl.navigation.ChoresDestination
 import cz.dcervenka.choretracker.feature.chores.impl.navigation.choresScreen
+import cz.dcervenka.choretracker.feature.chores.impl.navigation.openChoreEditor
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.DashboardDestination
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.dashboardScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.introScreen
@@ -197,6 +198,10 @@ fun ChoreTrackerRoot(
                         navController = navController,
                         onOpenSettings = { navigateToTab(SettingsDestination.route) },
                         onOpenChores = { navigateToTab(ChoresDestination.route) },
+                        onEditChore = { choreId ->
+                            navigateToTab(ChoresDestination.route)
+                            navController.openChoreEditor(choreId)
+                        },
                         onInvite = {
                             navigateToTab(SettingsDestination.route)
                             navController.navigate(HouseholdSettingsDestination.route)

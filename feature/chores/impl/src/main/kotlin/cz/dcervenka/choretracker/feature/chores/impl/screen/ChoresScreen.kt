@@ -66,6 +66,8 @@ fun ChoresScreen(
     onIntent: (ChoresUiIntent) -> Unit,
     undoEvents: Flow<UndoEvent>,
     events: Flow<ChoresUiEvent>,
+    editChoreId: String?,
+    onEditChoreOpened: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
     TrackScreenLoad(PerformanceTraceName.CHORES_LOAD, isLoading = uiState.householdId == null)
@@ -108,6 +110,12 @@ fun ChoresScreen(
 
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var editingChoreId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(editChoreId) {
+        if (editChoreId != null) {
+            editingChoreId = editChoreId
+            onEditChoreOpened()
+        }
+    }
     var showNewChoreSheet by rememberSaveable { mutableStateOf(false) }
     var newChoreReminderEnabled by rememberSaveable { mutableStateOf(true) }
     var logChoreId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -125,6 +133,10 @@ fun ChoresScreen(
         logMembers.clear()
         if (currentUserId != null) logMembers.add(currentUserId)
         logNote = ""
+    }
+    // A paused chore is there to be resumed, which the editor does.
+    val openChore: (Chore) -> Unit = { chore ->
+        if (chore.isActive) openLogSheet(chore.id) else editingChoreId = chore.id
     }
 
     val expandedGroups = rememberSaveableStringList()
@@ -265,7 +277,7 @@ fun ChoresScreen(
                                             chore = chore,
                                             staleness = uiState.staleness[chore.id],
                                             onQuickLog = { quickLog(chore) },
-                                            onOpenSheet = { editingChoreId = chore.id },
+                                            onOpenSheet = { openChore(chore) },
                                             modifier = modifier,
                                             reminderMuted = uiState.remindersEnabled &&
                                                 chore.isActive &&
@@ -433,6 +445,10 @@ fun ChoresScreen(
                 note = logNote,
                 onNoteChange = { logNote = it },
                 onDismiss = { logChoreId = null },
+                onEditChore = {
+                    logChoreId = null
+                    editingChoreId = loggingChoreId
+                },
                 onConfirm = { completedAt ->
                     onIntent(
                         ChoresUiIntent.LogCompletion(

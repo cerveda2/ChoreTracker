@@ -79,6 +79,7 @@ fun DashboardScreen(
     onOpenCompletion: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenChores: () -> Unit,
+    onEditChore: (String) -> Unit,
     onInvite: () -> Unit,
     notificationPromptSettled: Boolean,
 ) {
@@ -275,6 +276,7 @@ fun DashboardScreen(
                             AskedOfYouSection(
                                 items = uiState.requests.askedOfMe,
                                 onDone = quickLog,
+                                onOpenSheet = openLogSheet,
                                 onDecline = { onIntent(DashboardUiIntent.DeclineRequest(it)) },
                             )
                         }
@@ -380,6 +382,10 @@ fun DashboardScreen(
                 note = selectedNote,
                 onNoteChange = { selectedNote = it },
                 onDismiss = { selectedChoreId = null },
+                onEditChore = {
+                    selectedChoreId = null
+                    onEditChore(choreId)
+                },
                 onConfirm = { completedAt ->
                     onIntent(
                         DashboardUiIntent.LogCompletion(
@@ -429,6 +435,7 @@ private fun DashboardScreenPreview() {
             onOpenCompletion = {},
             onOpenSettings = {},
             onOpenChores = {},
+            onEditChore = {},
             onInvite = {},
             notificationPromptSettled = true,
         )

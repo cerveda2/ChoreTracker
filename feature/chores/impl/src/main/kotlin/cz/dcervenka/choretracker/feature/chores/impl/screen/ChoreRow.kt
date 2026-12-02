@@ -80,6 +80,7 @@ internal fun ChoreRow(
             )
         },
         onClick = onOpenSheet,
+        onLongClick = onOpenSheet,
         belowSubtitle = if (freshness != null || turn != null || reminderMuted) {
             {
                 Column(verticalArrangement = Arrangement.spacedBy(LocalSpacing.current.xSmall)) {

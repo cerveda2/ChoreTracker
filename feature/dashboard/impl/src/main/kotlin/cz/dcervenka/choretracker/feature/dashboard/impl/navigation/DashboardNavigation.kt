@@ -19,6 +19,7 @@ fun NavGraphBuilder.dashboardScreen(
     navController: NavHostController,
     onOpenSettings: () -> Unit,
     onOpenChores: () -> Unit,
+    onEditChore: (String) -> Unit,
     onInvite: () -> Unit,
     notificationPromptSettled: () -> Boolean,
 ) {
@@ -40,6 +41,7 @@ fun NavGraphBuilder.dashboardScreen(
             },
             onOpenSettings = onOpenSettings,
             onOpenChores = onOpenChores,
+            onEditChore = onEditChore,
             onInvite = onInvite,
             notificationPromptSettled = notificationPromptSettled(),
         )

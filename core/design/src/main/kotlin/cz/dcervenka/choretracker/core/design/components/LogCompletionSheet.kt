@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +80,7 @@ fun LogCompletionSheet(
     schedule: ChoreSchedule? = null,
     daysSinceLastCompletion: Int? = null,
     personal: Boolean = false,
+    onEditChore: (() -> Unit)? = null,
 ) {
     val spacing = LocalSpacing.current
     val memberPalette = LocalMemberPalette.current
@@ -165,7 +167,7 @@ fun LogCompletionSheet(
                         contentDescription = stringResource(R.string.common_back),
                     )
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(text = choreName, style = MaterialTheme.typography.headlineSmall)
                     val meta = choreMetaLine(
                         category = category,
@@ -177,6 +179,14 @@ fun LogCompletionSheet(
                             text = meta,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (onEditChore != null) {
+                    IconButton(onClick = onEditChore) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = stringResource(R.string.log_sheet_edit_chore),
                         )
                     }
                 }
@@ -332,6 +342,7 @@ private fun LogCompletionSheetPreview() {
             onNoteChange = {},
             onDismiss = {},
             onConfirm = {},
+            onEditChore = {},
         )
     }
 }

@@ -33,6 +33,7 @@ import cz.dcervenka.choretracker.core.model.chore.ChoreRequestItem
 internal fun AskedOfYouSection(
     items: List<ChoreRequestItem>,
     onDone: (choreId: String) -> Unit,
+    onOpenSheet: (choreId: String) -> Unit,
     onDecline: (requestId: String) -> Unit,
 ) {
     val spacing = LocalSpacing.current
@@ -55,9 +56,12 @@ internal fun AskedOfYouSection(
                         DoneButton(
                             filled = true,
                             onClick = { onDone(item.choreId) },
+                            onLongClick = { onOpenSheet(item.choreId) },
                             contentDescription = stringResource(R.string.common_mark_done, item.choreName),
                         )
                     },
+                    onClick = { onOpenSheet(item.choreId) },
+                    onLongClick = { onOpenSheet(item.choreId) },
                     belowSubtitle = {
                         Column {
                             item.groupName?.let { ChoreGroupLabel(groupName = it) }
