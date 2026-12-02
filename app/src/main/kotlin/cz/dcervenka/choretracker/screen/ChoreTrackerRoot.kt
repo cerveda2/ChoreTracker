@@ -51,6 +51,7 @@ import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.DashboardDest
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.dashboardScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.introScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.onboardingScreen
+import cz.dcervenka.choretracker.feature.settings.impl.navigation.HouseholdSettingsDestination
 import cz.dcervenka.choretracker.feature.settings.impl.navigation.SettingsDestination
 import cz.dcervenka.choretracker.feature.settings.impl.navigation.settingsScreen
 import cz.dcervenka.choretracker.feature.stats.impl.navigation.statsScreen
@@ -196,6 +197,10 @@ fun ChoreTrackerRoot(
                         navController = navController,
                         onOpenSettings = { navigateToTab(SettingsDestination.route) },
                         onOpenChores = { navigateToTab(ChoresDestination.route) },
+                        onInvite = {
+                            navigateToTab(SettingsDestination.route)
+                            navController.navigate(HouseholdSettingsDestination.route)
+                        },
                         notificationPromptSettled = { notificationPromptSettled },
                     )
                     choresScreen()

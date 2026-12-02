@@ -7,12 +7,14 @@ import cz.dcervenka.choretracker.core.common.EmptyResult
 import cz.dcervenka.choretracker.core.domain.usecase.CancelChoreRequestUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DeclineChoreRequestUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DeleteCompletionUseCase
+import cz.dcervenka.choretracker.core.domain.usecase.DismissGettingStartedUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DismissNotificationsBannerUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.LogCompletionUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveAuthStateUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveChoreRequestsUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveCurrentDashboardUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveCurrentHouseholdUseCase
+import cz.dcervenka.choretracker.core.domain.usecase.ObserveGettingStartedDismissedUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveInviteNotificationsEnabledUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveMembersUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveNotificationsBannerDismissedUseCase
@@ -30,6 +32,7 @@ import cz.dcervenka.choretracker.core.model.error.AppError
 import cz.dcervenka.choretracker.core.model.stats.RecentCompletion
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.DashboardUiIntent
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.DashboardUiState
+import cz.dcervenka.choretracker.feature.dashboard.impl.contract.GettingStarted
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.Nudge
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.SyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -62,6 +65,7 @@ class DashboardViewModel @Inject constructor(
     observeRequestNotificationsEnabledUseCase: ObserveRequestNotificationsEnabledUseCase,
     observeAuthStateUseCase: ObserveAuthStateUseCase,
     observeChoreRequestsUseCase: ObserveChoreRequestsUseCase,
+    observeGettingStartedDismissedUseCase: ObserveGettingStartedDismissedUseCase,
     private val logCompletionUseCase: LogCompletionUseCase,
     private val updateCompletionUseCase: UpdateCompletionUseCase,
     private val deleteCompletionUseCase: DeleteCompletionUseCase,
@@ -71,6 +75,7 @@ class DashboardViewModel @Inject constructor(
     private val declineChoreRequestUseCase: DeclineChoreRequestUseCase,
     private val cancelChoreRequestUseCase: CancelChoreRequestUseCase,
     private val sendChoreRequestsUseCase: SendChoreRequestsUseCase,
+    private val dismissGettingStartedUseCase: DismissGettingStartedUseCase,
 ) : ViewModel() {
 
     private val _undoChannel = Channel<UndoEvent>(Channel.BUFFERED)
@@ -146,6 +151,9 @@ class DashboardViewModel @Inject constructor(
                         ),
             )
         }
+        .combine(observeGettingStartedDismissedUseCase()) { state, dismissed ->
+            state.copy(gettingStarted = if (dismissed) null else gettingStarted(state))
+        }
         .combine(combine(networkAvailable, syncsRemotely, ::Pair)) { state, (online, syncsRemotely) ->
             val syncState = state.syncState
             state.copy(
@@ -197,6 +205,7 @@ class DashboardViewModel @Inject constructor(
             DashboardUiIntent.RetrySync -> retrySync()
             DashboardUiIntent.Refresh -> refresh()
             DashboardUiIntent.DismissNotificationsBanner -> viewModelScope.launch { dismissNotificationsBannerUseCase() }
+            DashboardUiIntent.DismissGettingStarted -> viewModelScope.launch { dismissGettingStartedUseCase() }
             is DashboardUiIntent.SystemNotificationsChanged -> systemNotificationsEnabled.value = intent.enabled
             is DashboardUiIntent.NetworkAvailabilityChanged -> networkAvailable.value = intent.available
             is DashboardUiIntent.DeclineRequest -> resolveRequest { declineChoreRequestUseCase(intent.requestId) }
@@ -286,6 +295,17 @@ class DashboardViewModel @Inject constructor(
         val inviteNotificationsEnabled: Boolean = false,
         val requestNotificationsEnabled: Boolean = false,
     )
+}
+
+// Personal chores and logs don't count: the steps are about the household's shared list.
+private fun gettingStarted(state: DashboardUiState): GettingStarted? {
+    val snapshot = state.snapshot ?: return null
+    val steps = GettingStarted(
+        hasChores = snapshot.activeChores.any { !it.isPersonal },
+        hasOtherMembers = state.members.count { it.removedAt == null } > 1,
+        hasLogged = state.allCompletions.isNotEmpty(),
+    )
+    return steps.takeUnless { it.hasChores && it.hasOtherMembers && it.hasLogged }
 }
 
 // Only for a due chore whose turn belongs to another member who can be asked (still in the household,

@@ -44,6 +44,7 @@ import cz.dcervenka.choretracker.core.test.rule.TestCoroutineRule
 import cz.dcervenka.choretracker.feature.chores.impl.contract.ChoreFilter
 import cz.dcervenka.choretracker.feature.chores.impl.contract.ChoresUiEvent
 import cz.dcervenka.choretracker.feature.chores.impl.contract.ChoresUiIntent
+import cz.dcervenka.choretracker.feature.chores.impl.contract.StarterChore
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -237,6 +238,30 @@ class ChoresViewModelTest {
             coVerify { addChoreUseCase("household-1", "Vacuum", ChoreCategory.CLEANING, ChoreSchedule.EveryDays(7)) }
             coVerify(exactly = 0) { setChoreReminderMutedUseCase(any(), any()) }
             assertThat(awaitItem()).isEqualTo(ChoresUiEvent.ChoreAdded)
+        }
+    }
+
+    @Test
+    fun `starter chores are added to the household and reported together`() = runTest(coroutineRule.dispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.events.test {
+            viewModel.dispatch(
+                ChoresUiIntent.AddStarterChores(
+                    householdId = "household-1",
+                    chores = listOf(
+                        StarterChore("Dishes", ChoreCategory.COOKING, ChoreSchedule.EveryDays(1)),
+                        StarterChore("Vacuuming", ChoreCategory.CLEANING, ChoreSchedule.EveryDays(7)),
+                    ),
+                ),
+            )
+            advanceUntilIdle()
+
+            coVerify { addChoreUseCase("household-1", "Dishes", ChoreCategory.COOKING, ChoreSchedule.EveryDays(1)) }
+            coVerify {
+                addChoreUseCase("household-1", "Vacuuming", ChoreCategory.CLEANING, ChoreSchedule.EveryDays(7))
+            }
+            assertThat(awaitItem()).isEqualTo(ChoresUiEvent.ChoresAdded(2))
         }
     }
 

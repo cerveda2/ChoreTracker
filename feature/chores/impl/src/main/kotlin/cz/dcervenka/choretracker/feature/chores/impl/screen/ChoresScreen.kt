@@ -95,6 +95,8 @@ fun ChoresScreen(
         events.collect { event ->
             val message = when (event) {
                 ChoresUiEvent.ChoreAdded -> addedMessage
+                is ChoresUiEvent.ChoresAdded ->
+                    resources.getQuantityString(R.plurals.chores_feedback_added_many, event.count, event.count)
                 ChoresUiEvent.ChoreSaved -> savedMessage
                 ChoresUiEvent.ChoreDeleted -> deletedMessage
                 is ChoresUiEvent.RequestsSent -> askedMessage.format(event.memberName)
@@ -226,16 +228,20 @@ fun ChoresScreen(
                     modifier = Modifier.padding(horizontal = spacing.large, vertical = spacing.small),
                 )
                 val sections = groupChores(uiState)
-                if (sections.isEmpty()) {
-                    val (emptyTitle, emptyMessage) = if (uiState.chores.isEmpty()) {
-                        stringResource(R.string.chores_empty_title) to stringResource(R.string.chores_empty_message)
-                    } else {
-                        stringResource(R.string.chores_filter_empty_title) to
-                            stringResource(R.string.chores_filter_empty_message)
-                    }
+                if (uiState.chores.isEmpty()) {
+                    StarterChoresSection(
+                        onAdd = { chores -> onIntent(ChoresUiIntent.AddStarterChores(uiState.householdId, chores)) },
+                        contentPadding = PaddingValues(
+                            start = spacing.large,
+                            top = spacing.small,
+                            end = spacing.large,
+                            bottom = innerPadding.calculateBottomPadding() + ExtendedFabReservedHeight + spacing.large,
+                        ),
+                    )
+                } else if (sections.isEmpty()) {
                     EmptyState(
-                        title = emptyTitle,
-                        message = emptyMessage,
+                        title = stringResource(R.string.chores_filter_empty_title),
+                        message = stringResource(R.string.chores_filter_empty_message),
                         modifier = Modifier.padding(spacing.large),
                     )
                 } else {

@@ -39,8 +39,12 @@
     <string name="intro_sample_member_one">Dana</string>
     <string name="intro_sample_member_two">Alex</string>
 
-    <string name="onboarding_headline">Keep chores fair, without the nagging.</string>
-    <string name="onboarding_body">Log what you did in one tap, see who is carrying the load, and keep it balanced.</string>
+    <string name="onboarding_title">Set up your household</string>
+    <string name="onboarding_explainer">A household is the people you share chores with. Everyone in it sees the same chores and who did what.</string>
+    <string name="onboarding_start_title">Start a household</string>
+    <string name="onboarding_start_subtitle">You\'ll invite the others once it\'s set up.</string>
+    <string name="onboarding_join_title">Join with a code</string>
+    <string name="onboarding_join_subtitle">Someone already set one up? Use the code or QR code from their Settings.</string>
     <string name="onboarding_restoring_title">Checking your existing household</string>
     <string name="onboarding_restoring_message">We\'re trying to restore your household from the cloud.</string>
     <string name="onboarding_restore_failed_title">We couldn\'t restore your household</string>
@@ -48,9 +52,7 @@
     <string name="onboarding_your_name">Your name</string>
     <string name="onboarding_household_name">Household name</string>
     <string name="onboarding_create_household">Create household</string>
-    <string name="onboarding_create_new">Create a new household</string>
     <string name="onboarding_invite_code">Invite code</string>
-    <string name="onboarding_helper">Ask your partner for their code, or scan the QR from their Settings.</string>
     <string name="onboarding_footnote">You can rename it and invite your partner afterwards.</string>
     <string name="onboarding_join_household">Join household</string>
     <string name="onboarding_scan">Scan QR code</string>
@@ -89,6 +91,8 @@
     <string name="dashboard_completion_read_only">Only the owner, an admin or whoever logged this can change it.</string>
     <string name="dashboard_balance_title">Balance</string>
     <string name="dashboard_balance_period">Last 30 days</string>
+    <string name="dashboard_balance_alone">Once someone else joins, you\'ll see how the work is split here.</string>
+    <string name="dashboard_balance_nothing_logged">Log a few chores to see how the work is split.</string>
     <string name="dashboard_balance_even">Nearly even.</string>
     <plurals name="dashboard_balance_behind">
         <item quantity="one">%1$s is carrying more. %2$s is %3$d chore behind.</item>
@@ -109,6 +113,15 @@
     <string name="dashboard_not_done_yet">Not done yet</string>
     <string name="dashboard_activity_row">%1$s \u00B7 %2$s</string>
     <string name="dashboard_activity_note_quoted">\u201C%1$s\u201D</string>
+    <string name="dashboard_getting_started">Getting started</string>
+    <string name="dashboard_getting_started_hide">Hide getting started</string>
+    <string name="dashboard_getting_started_done">Done</string>
+    <string name="dashboard_getting_started_chores_title">Add your chores</string>
+    <string name="dashboard_getting_started_chores_message">Pick from common ones or add your own.</string>
+    <string name="dashboard_getting_started_invite_title">Invite someone</string>
+    <string name="dashboard_getting_started_invite_message">Share a code so you both work from the same list.</string>
+    <string name="dashboard_getting_started_log_title">Log your first chore</string>
+    <string name="dashboard_getting_started_log_message">Tap the check next to a chore once it\'s done.</string>
     <string name="dashboard_add_first_chore">Add a chore</string>
     <string name="dashboard_home_empty_title">No chores yet</string>
     <string name="dashboard_home_empty_message">Add your first chore to start tracking who does what.</string>
@@ -295,8 +308,6 @@
     <string name="chores_title">Chores</string>
     <string name="chores_new_chore">New chore</string>
     <string name="chores_search_hint">Search chores</string>
-    <string name="chores_empty_title">No chores yet</string>
-    <string name="chores_empty_message">Add your first chore to start tracking who does what.</string>
     <string name="chores_filter_empty_title">No chores here</string>
     <string name="chores_filter_empty_message">Nothing matches this filter. Try a different one or clear your search.</string>
     <string name="chores_filter_all">All</string>
@@ -304,6 +315,13 @@
     <string name="chores_filter_overdue_count">Overdue · %1$d</string>
     <string name="chores_filter_due_soon">Due soon</string>
     <string name="chores_filter_paused">Paused</string>
+    <string name="chores_starter_title">Start with a few common chores</string>
+    <string name="chores_starter_message">Pick the ones your household shares. You can change how often they\'re due later, or add your own with New chore.</string>
+    <string name="chores_starter_add_none">Pick chores to add</string>
+    <plurals name="chores_starter_add">
+        <item quantity="one">Add %1$d chore</item>
+        <item quantity="other">Add %1$d chores</item>
+    </plurals>
     <string name="chores_no_schedule">No schedule</string>
     <string name="chores_editor_name_hint">Chore name</string>
     <string name="chores_editor_category_label">Category</string>
@@ -371,6 +389,10 @@
     <string name="chores_delete_title">Delete this chore?</string>
     <string name="chores_delete_message">This removes the chore from active planning while keeping existing completion history readable.</string>
     <string name="chores_feedback_added">Chore added</string>
+    <plurals name="chores_feedback_added_many">
+        <item quantity="one">%1$d chore added</item>
+        <item quantity="other">%1$d chores added</item>
+    </plurals>
     <string name="chores_feedback_saved">Saved</string>
     <string name="chores_feedback_deleted">Chore deleted</string>
 
