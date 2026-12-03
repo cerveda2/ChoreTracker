@@ -6,6 +6,7 @@ import cz.dcervenka.choretracker.core.data.contract.AuthRepository
 import cz.dcervenka.choretracker.core.data.di.ApplicationScope
 import cz.dcervenka.choretracker.core.model.auth.AppUser
 import cz.dcervenka.choretracker.core.model.auth.AuthState
+import cz.dcervenka.choretracker.core.model.error.AppError
 import cz.dcervenka.choretracker.core.remote.contract.RemoteAuthDataSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -58,15 +59,8 @@ class PreviewAwareAuthRepository @Inject constructor(
     }
 
     override suspend fun updateDisplayName(displayName: String): EmptyResult {
-        val sanitizedName = displayName.trim()
-        val previewUser = (previewState.value as? AuthState.Authenticated)?.user
-        if (previewUser != null) {
-            previewState.value = AuthState.Authenticated(
-                previewUser.copy(displayName = sanitizedName.ifBlank { "Preview User" }),
-            )
-            return AppResult.Success(Unit)
-        }
-        return remoteAuthDataSource.updateDisplayName(sanitizedName)
+        if (previewState.value is AuthState.Authenticated) return AppResult.Error(AppError.PREVIEW_MODE_RESTRICTED)
+        return remoteAuthDataSource.updateDisplayName(displayName.trim())
     }
 
     override fun clearPreviewState() {
@@ -79,11 +73,7 @@ class PreviewAwareAuthRepository @Inject constructor(
     }
 
     override suspend fun deleteAccount(): EmptyResult {
-        val isPreview = (previewState.value as? AuthState.Authenticated)?.user?.isPreview == true
-        if (isPreview) {
-            previewState.value = null
-            return AppResult.Success(Unit)
-        }
+        if (previewState.value is AuthState.Authenticated) return AppResult.Error(AppError.PREVIEW_MODE_RESTRICTED)
         return remoteAuthDataSource.deleteAccount()
     }
 }

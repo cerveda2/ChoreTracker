@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import cz.dcervenka.choretracker.core.common.AppResult
 import cz.dcervenka.choretracker.core.model.auth.AuthState
+import cz.dcervenka.choretracker.core.model.error.AppError
 import cz.dcervenka.choretracker.core.remote.contract.RemoteAuthDataSource
 import cz.dcervenka.choretracker.core.test.rule.TestCoroutineRule
 import io.mockk.MockKAnnotations
@@ -90,13 +91,12 @@ class PreviewAwareAuthRepositoryTest {
     }
 
     @Test
-    fun `continueInPreviewMode activates preview branch for subsequent updateDisplayName`() = runTest(
-        coroutineRule.dispatcher,
-    ) {
+    fun `updateDisplayName is refused in preview mode`() = runTest(coroutineRule.dispatcher) {
         repository.continueInPreviewMode("Dana")
 
-        repository.updateDisplayName("New Name")
+        val result = repository.updateDisplayName("New Name")
 
+        assertThat(result).isEqualTo(AppResult.Error(AppError.PREVIEW_MODE_RESTRICTED))
         coVerify(exactly = 0) { remoteAuthDataSource.updateDisplayName(any()) }
     }
 
@@ -169,17 +169,13 @@ class PreviewAwareAuthRepositoryTest {
     // deleteAccount
 
     @Test
-    fun `deleteAccount in preview clears preview state and never touches remote`() = runTest(coroutineRule.dispatcher) {
-        coEvery { remoteAuthDataSource.updateDisplayName(any()) } returns AppResult.Success(Unit)
+    fun `deleteAccount is refused in preview mode and never touches remote`() = runTest(coroutineRule.dispatcher) {
         repository.continueInPreviewMode("Dana")
 
         val result = repository.deleteAccount()
 
-        assertThat(result).isInstanceOf(AppResult.Success::class.java)
+        assertThat(result).isEqualTo(AppResult.Error(AppError.PREVIEW_MODE_RESTRICTED))
         coVerify(exactly = 0) { remoteAuthDataSource.deleteAccount() }
-        // preview state cleared → the next updateDisplayName falls through to remote
-        repository.updateDisplayName("Dana")
-        coVerify(exactly = 1) { remoteAuthDataSource.updateDisplayName("Dana") }
     }
 
     @Test

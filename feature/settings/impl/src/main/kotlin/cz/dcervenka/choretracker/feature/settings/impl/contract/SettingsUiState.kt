@@ -25,15 +25,18 @@ data class SettingsUiState(
     val reminderSettings: ReminderSettings = ReminderSettings(),
     val isDeletingHousehold: Boolean = false,
     val isSigningOut: Boolean = false,
+    val isPreview: Boolean = false,
 ) : UiState {
+    // Preview mode's household is the preview user's, though it has no member rows. Its actions are offered and
+    // refused with the preview mode message.
     val isOwner: Boolean
-        get() = members.any { it.isCurrentUser && it.role == HouseholdRole.OWNER }
+        get() = isPreview || members.any { it.isCurrentUser && it.role == HouseholdRole.OWNER }
 
     val isAdmin: Boolean
         get() = members.any { it.isCurrentUser && it.role == HouseholdRole.ADMIN }
 
     val isManager: Boolean
-        get() = members.any { it.isCurrentUser && it.role.isManager }
+        get() = isOwner || members.any { it.isCurrentUser && it.role.isManager }
 
     /** Linked members (real accounts) other than the current user - the only valid transfer targets. */
     val eligibleTransferTargets: List<HouseholdMember>

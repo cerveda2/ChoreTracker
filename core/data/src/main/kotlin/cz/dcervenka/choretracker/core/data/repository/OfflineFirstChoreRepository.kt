@@ -104,7 +104,10 @@ class OfflineFirstChoreRepository @Inject constructor(
         groupName: String?,
     ): AppResult<String> {
         Timber.d("addChore: householdId=$householdId name=$name category=$category schedule=$schedule")
-        val userId = currentUserId() ?: return AppResult.Error(AppError.NOT_SIGNED_IN)
+        val user = (authRepository.authState.first() as? AuthState.Authenticated)?.user
+            ?: return AppResult.Error(AppError.NOT_SIGNED_IN)
+        if (user.isPreview) return AppResult.Error(AppError.PREVIEW_MODE_RESTRICTED)
+        val userId = user.id
         val membership = memberDao.findByUserId(householdId, userId)
             ?: return AppResult.Error(AppError.OWN_MEMBERSHIP_NOT_FOUND)
         if (membership.removedAt != null) return AppResult.Error(AppError.OWN_MEMBERSHIP_NOT_FOUND)
