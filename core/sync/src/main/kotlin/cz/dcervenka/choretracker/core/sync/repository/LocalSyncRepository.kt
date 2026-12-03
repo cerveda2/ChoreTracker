@@ -133,9 +133,8 @@ class LocalSyncRepository @Inject constructor(
             .launchIn(syncScope)
     }
 
-    // Before a household created here is in Firestore, its members listener comes back empty (denied by the rules, or
-    // offline from an empty cache), which reads as having been removed and wipes it. Firestore also never retries a
-    // denied listener.
+    // Rules deny listening to a household that isn't in Firestore yet. A denied members listener reads as having been
+    // removed, which would wipe a household just created here, and Firestore never retries a denied listener.
     private fun observeRealtimeUpdatesOnceUploaded(householdId: String, userId: String): Flow<Unit> =
         pendingSyncOperationDao.observeIsFirstUploadPending(householdId)
             .distinctUntilChanged()
