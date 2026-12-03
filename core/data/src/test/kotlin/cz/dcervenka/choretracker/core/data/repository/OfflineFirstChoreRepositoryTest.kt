@@ -176,6 +176,18 @@ class OfflineFirstChoreRepositoryTest {
         assertThat(result).isEqualTo(AppResult.Success(slot.captured.id))
     }
 
+    @Test
+    fun `addChore is refused in preview mode`() = runTest {
+        every { authRepository.authState } returns MutableStateFlow(
+            AuthState.Authenticated(AppUser("preview-user", null, "Preview", isPreview = true)),
+        )
+
+        val result = repository.addChore("preview-household", "Kitchen", ChoreCategory.OTHER)
+
+        assertThat((result as AppResult.Error).error).isEqualTo(AppError.PREVIEW_MODE_RESTRICTED)
+        coVerify(exactly = 0) { choreDao.upsert(any()) }
+    }
+
     // observeChores
 
     @Test
