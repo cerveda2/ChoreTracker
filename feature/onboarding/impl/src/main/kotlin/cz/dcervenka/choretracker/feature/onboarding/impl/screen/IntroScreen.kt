@@ -64,7 +64,7 @@ import kotlinx.datetime.DayOfWeek
 private const val PAGE_COUNT = 4
 
 @Composable
-fun IntroScreen(onFinish: () -> Unit) {
+fun IntroScreen(onFinish: () -> Unit, finishLabel: String = stringResource(R.string.intro_get_started)) {
     val spacing = LocalSpacing.current
     val pagerState = rememberPagerState(pageCount = { PAGE_COUNT })
     val scope = rememberCoroutineScope()
@@ -135,7 +135,7 @@ fun IntroScreen(onFinish: () -> Unit) {
             }
             val isLastPage = pagerState.currentPage == PAGE_COUNT - 1
             PrimaryButton(
-                text = stringResource(if (isLastPage) R.string.intro_get_started else R.string.intro_next),
+                text = if (isLastPage) finishLabel else stringResource(R.string.intro_next),
                 onClick = {
                     if (isLastPage) {
                         onFinish()

@@ -29,6 +29,7 @@
 
     <string name="intro_skip">Skip</string>
     <string name="intro_next">Next</string>
+    <string name="intro_done">Done</string>
     <string name="intro_get_started">Get started</string>
     <string name="intro_log_title">Log it in one tap</string>
     <string name="intro_log_body">Keep one shared list of chores. Tap the check when something\'s done, or tap the chore to say who did it and when. Everyone sees when it was last done and when it\'s due again.</string>
@@ -274,6 +275,8 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_dynamic_color">Use wallpaper colors</string>
+    <string name="settings_intro_title">How Chore Tracker works</string>
+    <string name="settings_intro_description">A quick tour of what the app can do</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_notifications_title">Notifications</string>
