@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.kotlinx.datetime)
 
     testImplementation(projects.core.dataContract)
     testImplementation(projects.core.test)

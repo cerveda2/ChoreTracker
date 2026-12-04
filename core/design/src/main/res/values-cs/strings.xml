@@ -31,13 +31,16 @@
     <string name="intro_next">Další</string>
     <string name="intro_get_started">Začít</string>
     <string name="intro_log_title">Zaznamenejte to jedním klepnutím</string>
-    <string name="intro_log_body">Mějte jeden společný seznam úkolů. Když je něco hotové, klepněte na fajfku a všichni uvidí, kdy se to dělalo naposledy a kdy to zase přijde na řadu.</string>
+    <string name="intro_log_body">Mějte jeden společný seznam úkolů. Když je něco hotové, klepněte na fajfku, nebo klepněte na úkol a vyberte, kdo ho udělal a kdy. Všichni uvidí, kdy se to dělalo naposledy a kdy to zase přijde na řadu.</string>
+    <string name="intro_organize_title">Uspořádejte si to po svém</string>
+    <string name="intro_organize_body">Nastavte úkolům konkrétní dny v týdnu nebo den v měsíci, seskupte podobné dohromady a osobní úkoly si nechte jen pro sebe.</string>
     <string name="intro_balance_title">Mějte přehled, kdo dělá víc</string>
     <string name="intro_balance_body">Chore Tracker počítá, co kdo udělal, takže je rozdělení práce jasně vidět a nikdo si to nemusí pamatovat.</string>
     <string name="intro_share_title">Dělte se bez neustálého připomínání</string>
     <string name="intro_share_body">Střídejte se, požádejte druhého, ať něco vezme za vás, a nechte si připomenout, co je potřeba udělat. Hlídání nechte na aplikaci.</string>
     <string name="intro_sample_member_one">Jana</string>
     <string name="intro_sample_member_two">Tomáš</string>
+    <string name="intro_sample_group">Víkendový úklid</string>
 
     <string name="onboarding_title">Nastavte si domácnost</string>
     <string name="onboarding_explainer">Domácnost tvoří lidé, se kterými se dělíte o úkoly. Všichni v ní vidí stejné úkoly a kdo co udělal.</string>
