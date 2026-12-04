@@ -40,6 +40,7 @@ import cz.dcervenka.choretracker.core.design.ChoreTrackerTheme
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.R
 import cz.dcervenka.choretracker.core.design.components.BalanceCard
+import cz.dcervenka.choretracker.core.design.components.ChoreGroupLabel
 import cz.dcervenka.choretracker.core.design.components.ChoreListRow
 import cz.dcervenka.choretracker.core.design.components.ChoreScaffold
 import cz.dcervenka.choretracker.core.design.components.ChoreTurnLine
@@ -47,6 +48,7 @@ import cz.dcervenka.choretracker.core.design.components.DoneButton
 import cz.dcervenka.choretracker.core.design.components.FreshnessBar
 import cz.dcervenka.choretracker.core.design.components.IconCircle
 import cz.dcervenka.choretracker.core.design.components.ListGroup
+import cz.dcervenka.choretracker.core.design.components.PersonalChoreLabel
 import cz.dcervenka.choretracker.core.design.components.PrimaryButton
 import cz.dcervenka.choretracker.core.design.components.choreScheduleLabel
 import cz.dcervenka.choretracker.core.design.toIcon
@@ -57,8 +59,9 @@ import cz.dcervenka.choretracker.core.model.household.HouseholdRole
 import cz.dcervenka.choretracker.core.model.stats.BalanceSummary
 import cz.dcervenka.choretracker.core.model.stats.ChoreTurn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DayOfWeek
 
-private const val PAGE_COUNT = 3
+private const val PAGE_COUNT = 4
 
 @Composable
 fun IntroScreen(onFinish: () -> Unit) {
@@ -98,6 +101,10 @@ fun IntroScreen(onFinish: () -> Unit) {
                         body = stringResource(R.string.intro_log_body),
                     ) { LogIllustration() }
                     1 -> IntroPage(
+                        title = stringResource(R.string.intro_organize_title),
+                        body = stringResource(R.string.intro_organize_body),
+                    ) { OrganizeIllustration() }
+                    2 -> IntroPage(
                         title = stringResource(R.string.intro_balance_title),
                         body = stringResource(R.string.intro_balance_body),
                     ) { BalanceIllustration() }
@@ -225,6 +232,34 @@ private fun SampleChoreRow(category: ChoreCategory, name: String, everyDays: Int
             )
         },
     )
+}
+
+@Composable
+private fun OrganizeIllustration() {
+    val divider = @Composable {
+        HorizontalDivider(modifier = Modifier.padding(horizontal = LocalSpacing.current.medium))
+    }
+    ListGroup {
+        ChoreListRow(
+            leading = { IconCircle(icon = ChoreCategory.CLEANING.toIcon()) },
+            title = stringResource(R.string.chore_suggestion_trash),
+            subtitle = choreScheduleLabel(ChoreSchedule.Weekdays(setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY))),
+        )
+        divider()
+        ChoreListRow(
+            leading = { IconCircle(icon = ChoreCategory.CLEANING.toIcon()) },
+            title = stringResource(R.string.chore_suggestion_bathroom),
+            subtitle = choreScheduleLabel(ChoreSchedule.EveryDays(7)),
+            belowSubtitle = { ChoreGroupLabel(groupName = stringResource(R.string.intro_sample_group)) },
+        )
+        divider()
+        ChoreListRow(
+            leading = { IconCircle(icon = ChoreCategory.SHOPPING.toIcon()) },
+            title = stringResource(R.string.chore_suggestion_pharmacy),
+            subtitle = choreScheduleLabel(ChoreSchedule.MonthDay(1)),
+            belowSubtitle = { PersonalChoreLabel() },
+        )
+    }
 }
 
 @Composable

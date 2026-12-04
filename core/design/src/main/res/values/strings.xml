@@ -31,13 +31,16 @@
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get started</string>
     <string name="intro_log_title">Log it in one tap</string>
-    <string name="intro_log_body">Keep one shared list of chores. Tap the check when something\'s done, and everyone sees when it was last done and when it\'s due again.</string>
+    <string name="intro_log_body">Keep one shared list of chores. Tap the check when something\'s done, or tap the chore to say who did it and when. Everyone sees when it was last done and when it\'s due again.</string>
+    <string name="intro_organize_title">Organize it your way</string>
+    <string name="intro_organize_body">Set chores for certain days of the week or a day of the month, group similar ones together, and keep personal chores just for you.</string>
     <string name="intro_balance_title">See who\'s carrying the load</string>
     <string name="intro_balance_body">Chore Tracker counts what each of you does, so the split is plain to see and nobody has to keep score in their head.</string>
     <string name="intro_share_title">Share it without the nagging</string>
     <string name="intro_share_body">Take turns, ask someone to pick something up, and get a reminder when a chore is due. The app does the chasing for you.</string>
     <string name="intro_sample_member_one">Dana</string>
     <string name="intro_sample_member_two">Alex</string>
+    <string name="intro_sample_group">Weekend clean</string>
 
     <string name="onboarding_title">Set up your household</string>
     <string name="onboarding_explainer">A household is the people you share chores with. Everyone in it sees the same chores and who did what.</string>
