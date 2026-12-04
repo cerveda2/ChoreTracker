@@ -5,7 +5,7 @@
     <string name="nav_settings">Settings</string>
 
     <string name="auth_title">Chore Tracker</string>
-    <string name="auth_subtitle">Warm, offline-first home task tracking with stats at the center.</string>
+    <string name="auth_subtitle">Share household chores fairly, and always know what\'s due.</string>
     <string name="auth_firebase_not_configured">Firebase is not configured yet. You can still explore the app in preview mode.</string>
     <string name="auth_display_name">Display name</string>
     <string name="auth_email">Email</string>
@@ -26,6 +26,18 @@
     <string name="auth_validation_email_required">Email is required.</string>
     <string name="auth_validation_password_required">Password is required.</string>
     <string name="auth_validation_display_name_required">Display name is required.</string>
+
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_get_started">Get started</string>
+    <string name="intro_log_title">Log it in one tap</string>
+    <string name="intro_log_body">Keep one shared list of chores. Tap the check when something\'s done, and everyone sees when it was last done and when it\'s due again.</string>
+    <string name="intro_balance_title">See who\'s carrying the load</string>
+    <string name="intro_balance_body">Chore Tracker counts what each of you does, so the split is plain to see and nobody has to keep score in their head.</string>
+    <string name="intro_share_title">Share it without the nagging</string>
+    <string name="intro_share_body">Take turns, ask someone to pick something up, and get a reminder when a chore is due. The app does the chasing for you.</string>
+    <string name="intro_sample_member_one">Dana</string>
+    <string name="intro_sample_member_two">Alex</string>
 
     <string name="onboarding_headline">Keep chores fair, without the nagging.</string>
     <string name="onboarding_body">Log what you did in one tap, see who is carrying the load, and keep it balanced.</string>

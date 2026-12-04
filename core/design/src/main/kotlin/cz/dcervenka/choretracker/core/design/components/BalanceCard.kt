@@ -1,4 +1,4 @@
-package cz.dcervenka.choretracker.feature.dashboard.impl.screen
+package cz.dcervenka.choretracker.core.design.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,13 +23,11 @@ import androidx.compose.ui.unit.dp
 import cz.dcervenka.choretracker.core.design.LocalMemberPalette
 import cz.dcervenka.choretracker.core.design.LocalSpacing
 import cz.dcervenka.choretracker.core.design.R
-import cz.dcervenka.choretracker.core.design.components.ListGroup
-import cz.dcervenka.choretracker.core.design.components.MemberAvatar
 import cz.dcervenka.choretracker.core.model.household.HouseholdMember
 import cz.dcervenka.choretracker.core.model.stats.BalanceSummary
 
 @Composable
-internal fun BalanceCard(
+fun BalanceCard(
     balance: BalanceSummary?,
     members: List<HouseholdMember>,
     modifier: Modifier = Modifier,

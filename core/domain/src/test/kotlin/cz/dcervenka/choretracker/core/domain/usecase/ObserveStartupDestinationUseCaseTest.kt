@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import cz.dcervenka.choretracker.core.data.contract.AuthRepository
 import cz.dcervenka.choretracker.core.data.contract.HouseholdRepository
+import cz.dcervenka.choretracker.core.data.contract.IntroRepository
 import cz.dcervenka.choretracker.core.model.app.StartupDestination
 import cz.dcervenka.choretracker.core.model.household.HouseholdRestoreStatus
 import cz.dcervenka.choretracker.core.test.mock.sampleAuthenticatedState
@@ -24,6 +25,9 @@ class ObserveStartupDestinationUseCaseTest {
     @MockK
     lateinit var householdRepository: HouseholdRepository
 
+    @MockK
+    lateinit var introRepository: IntroRepository
+
     private val authStateFlow = MutableStateFlow<cz.dcervenka.choretracker.core.model.auth.AuthState>(
         sampleAuthenticatedState(),
     )
@@ -31,6 +35,7 @@ class ObserveStartupDestinationUseCaseTest {
         sampleHousehold(),
     )
     private val restoreStatusFlow = MutableStateFlow(HouseholdRestoreStatus())
+    private val introSeenFlow = MutableStateFlow(true)
     private lateinit var useCase: ObserveStartupDestinationUseCase
 
     @Before
@@ -42,9 +47,11 @@ class ObserveStartupDestinationUseCaseTest {
         every { authRepository.authState } returns authStateFlow
         every { householdRepository.observeCurrentHousehold() } returns householdFlow
         every { householdRepository.observeRestoreStatus() } returns restoreStatusFlow
+        every { introRepository.observeSeen() } returns introSeenFlow
         useCase = ObserveStartupDestinationUseCase(
             authRepository = authRepository,
             householdRepository = householdRepository,
+            introRepository = introRepository,
         )
     }
 
@@ -55,6 +62,31 @@ class ObserveStartupDestinationUseCaseTest {
 
             authStateFlow.value = cz.dcervenka.choretracker.core.model.auth.AuthState.SignedOut
             assertThat(awaitItem()).isEqualTo(StartupDestination.AUTH)
+        }
+    }
+
+    @Test
+    fun `shows the intro before auth until it has been seen`() = runTest {
+        introSeenFlow.value = false
+        authStateFlow.value = cz.dcervenka.choretracker.core.model.auth.AuthState.SignedOut
+
+        useCase().test {
+            assertThat(awaitItem()).isEqualTo(StartupDestination.INTRO)
+
+            introSeenFlow.value = true
+            assertThat(awaitItem()).isEqualTo(StartupDestination.AUTH)
+        }
+    }
+
+    @Test
+    fun `signed-in user skips the intro even if it was never seen`() = runTest {
+        introSeenFlow.value = false
+        authStateFlow.value = sampleAuthenticatedState()
+        householdFlow.value = sampleHousehold()
+
+        useCase().test {
+            assertThat(awaitItem()).isEqualTo(StartupDestination.MAIN)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
