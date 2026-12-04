@@ -19,6 +19,7 @@ fun NavGraphBuilder.dashboardScreen(
     navController: NavHostController,
     onOpenSettings: () -> Unit,
     onOpenChores: () -> Unit,
+    onInvite: () -> Unit,
     notificationPromptSettled: () -> Boolean,
 ) {
     composable(route = DashboardDestination.route) {
@@ -39,6 +40,7 @@ fun NavGraphBuilder.dashboardScreen(
             },
             onOpenSettings = onOpenSettings,
             onOpenChores = onOpenChores,
+            onInvite = onInvite,
             notificationPromptSettled = notificationPromptSettled(),
         )
     }

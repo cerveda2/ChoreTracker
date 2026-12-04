@@ -9,6 +9,7 @@ import cz.dcervenka.choretracker.core.data.contract.AuthRepository
 import cz.dcervenka.choretracker.core.data.contract.ChoreCompletionRepository
 import cz.dcervenka.choretracker.core.data.contract.ChoreRepository
 import cz.dcervenka.choretracker.core.data.contract.ChoreRequestRepository
+import cz.dcervenka.choretracker.core.data.contract.GettingStartedRepository
 import cz.dcervenka.choretracker.core.data.contract.HouseholdRepository
 import cz.dcervenka.choretracker.core.data.contract.IntroRepository
 import cz.dcervenka.choretracker.core.data.contract.InviteNotificationSettingsRepository
@@ -19,6 +20,7 @@ import cz.dcervenka.choretracker.core.data.contract.RequestNotificationSettingsR
 import cz.dcervenka.choretracker.core.data.contract.StatsRepository
 import cz.dcervenka.choretracker.core.data.contract.ThemeSettingsRepository
 import cz.dcervenka.choretracker.core.data.contract.UpdatePromptRepository
+import cz.dcervenka.choretracker.core.data.repository.DataStoreGettingStartedRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreIntroRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreInviteNotificationSettingsRepository
 import cz.dcervenka.choretracker.core.data.repository.DataStoreNotificationsBannerRepository
@@ -70,6 +72,11 @@ annotation class UpdatePromptDataStore
 @Retention(AnnotationRetention.RUNTIME)
 annotation class IntroDataStore
 
+@Qualifier
+@Retention(AnnotationRetention.RUNTIME)
+annotation class GettingStartedDataStore
+
+@Suppress("TooManyFunctions")
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataRepositoryModule {
@@ -121,6 +128,9 @@ abstract class DataRepositoryModule {
 
     @Binds
     abstract fun bindIntroRepository(impl: DataStoreIntroRepository): IntroRepository
+
+    @Binds
+    abstract fun bindGettingStartedRepository(impl: DataStoreGettingStartedRepository): GettingStartedRepository
 
     // Bound by core/notifications; optional so that module stays removable on its own.
     @BindsOptionalOf
@@ -184,6 +194,14 @@ abstract class DataRepositoryModule {
         fun provideIntroDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
             PreferenceDataStoreFactory.create(
                 produceFile = { context.preferencesDataStoreFile("intro") },
+            )
+
+        @Provides
+        @Singleton
+        @GettingStartedDataStore
+        fun provideGettingStartedDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(
+                produceFile = { context.preferencesDataStoreFile("getting_started") },
             )
     }
 }

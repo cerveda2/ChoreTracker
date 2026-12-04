@@ -21,4 +21,6 @@ data class DashboardUiState(
     val requests: ChoreRequests = ChoreRequests(),
     // By chore id.
     val nudges: Map<String, Nudge> = emptyMap(),
+    // Null once every step is done or the user hid it.
+    val gettingStarted: GettingStarted? = null,
 ) : UiState

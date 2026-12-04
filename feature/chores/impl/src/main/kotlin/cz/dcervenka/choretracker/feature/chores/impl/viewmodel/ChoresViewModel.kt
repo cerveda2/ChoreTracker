@@ -159,6 +159,7 @@ class ChoresViewModel @Inject constructor(
             is ChoresUiIntent.FilterChanged -> filter.value = intent.filter
             is ChoresUiIntent.QueryChanged -> query.value = intent.value
             is ChoresUiIntent.AddChore -> addChore(intent)
+            is ChoresUiIntent.AddStarterChores -> addStarterChores(intent)
             is ChoresUiIntent.UpdateChore -> updateChore(intent)
             is ChoresUiIntent.DeleteChore -> deleteChore(intent.choreId)
             is ChoresUiIntent.LogCompletion -> logCompletion(intent)
@@ -207,6 +208,27 @@ class ChoresViewModel @Inject constructor(
             } else if (result is AppResult.Error) {
                 _events.send(ChoresUiEvent.Error(result.error))
             }
+        }
+    }
+
+    private fun addStarterChores(intent: ChoresUiIntent.AddStarterChores) {
+        viewModelScope.launch {
+            val results = intent.chores.map { chore ->
+                addChoreUseCase(
+                    householdId = intent.householdId,
+                    name = chore.name,
+                    category = chore.category,
+                    schedule = chore.schedule,
+                )
+            }
+            val failure = results.filterIsInstance<AppResult.Error>().firstOrNull()
+            _events.send(
+                if (failure != null) {
+                    ChoresUiEvent.Error(failure.error)
+                } else {
+                    ChoresUiEvent.ChoresAdded(results.size)
+                },
+            )
         }
     }
 

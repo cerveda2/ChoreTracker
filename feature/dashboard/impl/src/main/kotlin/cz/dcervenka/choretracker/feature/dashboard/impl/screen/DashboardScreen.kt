@@ -79,6 +79,7 @@ fun DashboardScreen(
     onOpenCompletion: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenChores: () -> Unit,
+    onInvite: () -> Unit,
     notificationPromptSettled: Boolean,
 ) {
     val spacing = LocalSpacing.current
@@ -258,6 +259,17 @@ fun DashboardScreen(
                             )
                         }
                     }
+                    uiState.gettingStarted?.let { steps ->
+                        item {
+                            GettingStartedSection(
+                                steps = steps,
+                                onAddChores = onOpenChores,
+                                onInvite = onInvite,
+                                onLogChore = onLogChore,
+                                onDismiss = { onIntent(DashboardUiIntent.DismissGettingStarted) },
+                            )
+                        }
+                    }
                     if (uiState.requests.askedOfMe.isNotEmpty()) {
                         item {
                             AskedOfYouSection(
@@ -271,20 +283,23 @@ fun DashboardScreen(
                         BalanceCard(balance = snapshot.balance, members = uiState.members)
                     }
                     if (snapshot.activeChores.isEmpty()) {
-                        item {
-                            ListGroup {
-                                Column(
-                                    modifier = Modifier.padding(spacing.medium),
-                                    verticalArrangement = Arrangement.spacedBy(spacing.medium),
-                                ) {
-                                    EmptyState(
-                                        title = stringResource(R.string.dashboard_home_empty_title),
-                                        message = stringResource(R.string.dashboard_home_empty_message),
-                                    )
-                                    PrimaryButton(
-                                        text = stringResource(R.string.dashboard_add_first_chore),
-                                        onClick = onOpenChores,
-                                    )
+                        // Getting started's first step already leads to adding chores.
+                        if (uiState.gettingStarted == null) {
+                            item {
+                                ListGroup {
+                                    Column(
+                                        modifier = Modifier.padding(spacing.medium),
+                                        verticalArrangement = Arrangement.spacedBy(spacing.medium),
+                                    ) {
+                                        EmptyState(
+                                            title = stringResource(R.string.dashboard_home_empty_title),
+                                            message = stringResource(R.string.dashboard_home_empty_message),
+                                        )
+                                        PrimaryButton(
+                                            text = stringResource(R.string.dashboard_add_first_chore),
+                                            onClick = onOpenChores,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -414,6 +429,7 @@ private fun DashboardScreenPreview() {
             onOpenCompletion = {},
             onOpenSettings = {},
             onOpenChores = {},
+            onInvite = {},
             notificationPromptSettled = true,
         )
     }

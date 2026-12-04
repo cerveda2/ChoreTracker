@@ -19,6 +19,7 @@ sealed interface ChoresUiIntent : UiIntent {
         val groupName: String? = null,
         val personal: Boolean = false,
     ) : ChoresUiIntent
+    data class AddStarterChores(val householdId: String, val chores: List<StarterChore>) : ChoresUiIntent
     data class UpdateChore(
         val choreId: String,
         val name: String,

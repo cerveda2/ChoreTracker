@@ -6,12 +6,14 @@ import cz.dcervenka.choretracker.core.common.AppResult
 import cz.dcervenka.choretracker.core.domain.usecase.CancelChoreRequestUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DeclineChoreRequestUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DeleteCompletionUseCase
+import cz.dcervenka.choretracker.core.domain.usecase.DismissGettingStartedUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.DismissNotificationsBannerUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.LogCompletionUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveAuthStateUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveChoreRequestsUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveCurrentDashboardUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveCurrentHouseholdUseCase
+import cz.dcervenka.choretracker.core.domain.usecase.ObserveGettingStartedDismissedUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveInviteNotificationsEnabledUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveMembersUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.ObserveNotificationsBannerDismissedUseCase
@@ -43,6 +45,7 @@ import cz.dcervenka.choretracker.core.test.mock.sampleHousehold
 import cz.dcervenka.choretracker.core.test.mock.sampleMembers
 import cz.dcervenka.choretracker.core.test.rule.TestCoroutineRule
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.DashboardUiIntent
+import cz.dcervenka.choretracker.feature.dashboard.impl.contract.GettingStarted
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.Nudge
 import cz.dcervenka.choretracker.feature.dashboard.impl.contract.SyncStatus
 import io.mockk.MockKAnnotations
@@ -125,6 +128,14 @@ class DashboardViewModelTest {
     @MockK
     lateinit var sendChoreRequestsUseCase: SendChoreRequestsUseCase
 
+    @MockK
+    lateinit var observeGettingStartedDismissedUseCase: ObserveGettingStartedDismissedUseCase
+
+    @MockK
+    lateinit var dismissGettingStartedUseCase: DismissGettingStartedUseCase
+
+    private val gettingStartedDismissedFlow = MutableStateFlow(false)
+
     private val requestsFlow = MutableStateFlow(ChoreRequests())
 
     private val dashboardFlow = MutableStateFlow(sampleDashboardSnapshot())
@@ -144,6 +155,7 @@ class DashboardViewModelTest {
         dashboardFlow.value = sampleDashboardSnapshot()
         householdFlow.value = null
         membersFlow.value = emptyList()
+        completionsFlow.value = sampleDashboardSnapshot().recentCompletions
         bannerDismissedFlow.value = false
         reminderSettingsFlow.value = ReminderSettings()
         inviteNotificationsEnabledFlow.value = true
@@ -170,6 +182,46 @@ class DashboardViewModelTest {
         coEvery { sendChoreRequestsUseCase(any(), any(), any(), any()) } returns AppResult.Success(Unit)
         coEvery { declineChoreRequestUseCase(any()) } returns AppResult.Success(Unit)
         coEvery { cancelChoreRequestUseCase(any()) } returns AppResult.Success(Unit)
+        gettingStartedDismissedFlow.value = false
+        every { observeGettingStartedDismissedUseCase() } returns gettingStartedDismissedFlow
+        coEvery { dismissGettingStartedUseCase() } coAnswers { gettingStartedDismissedFlow.value = true }
+    }
+
+    @Test
+    fun `getting started shows the steps left in a new household until it's hidden`() =
+        runTest(coroutineRule.dispatcher) {
+            householdFlow.value = sampleHousehold()
+            membersFlow.value = sampleMembers().take(1)
+            dashboardFlow.value = sampleDashboardSnapshot().copy(activeChores = emptyList())
+            completionsFlow.value = emptyList()
+            val viewModel = createViewModel()
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.gettingStarted)
+                .isEqualTo(GettingStarted(hasChores = false, hasOtherMembers = false, hasLogged = false))
+
+            dashboardFlow.value = sampleDashboardSnapshot().copy(
+                activeChores = listOf(sampleChore(), sampleChore().copy(id = "personal", isPersonal = true)),
+            )
+            advanceUntilIdle()
+            assertThat(viewModel.uiState.value.gettingStarted?.hasChores).isTrue()
+
+            viewModel.dispatch(DashboardUiIntent.DismissGettingStarted)
+            advanceUntilIdle()
+            coVerify { dismissGettingStartedUseCase() }
+            assertThat(viewModel.uiState.value.gettingStarted).isNull()
+        }
+
+    @Test
+    fun `getting started stays away once every step is done`() = runTest(coroutineRule.dispatcher) {
+        householdFlow.value = sampleHousehold()
+        membersFlow.value = sampleMembers()
+        dashboardFlow.value = sampleDashboardSnapshot().copy(activeChores = listOf(sampleChore()))
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.gettingStarted).isNull()
     }
 
     @Test
@@ -628,6 +680,8 @@ private fun DashboardViewModelTest.createViewModel() = DashboardViewModel(
     declineChoreRequestUseCase = declineChoreRequestUseCase,
     cancelChoreRequestUseCase = cancelChoreRequestUseCase,
     sendChoreRequestsUseCase = sendChoreRequestsUseCase,
+    observeGettingStartedDismissedUseCase = observeGettingStartedDismissedUseCase,
+    dismissGettingStartedUseCase = dismissGettingStartedUseCase,
 )
 
 private fun sampleUser() = AppUser(id = "user-1", email = "dana@example.com", displayName = "Dana")

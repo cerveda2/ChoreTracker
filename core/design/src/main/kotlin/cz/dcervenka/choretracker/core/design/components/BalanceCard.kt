@@ -55,7 +55,12 @@ fun BalanceCard(
             }
             if (balance == null || members.isEmpty()) {
                 Text(
-                    text = stringResource(R.string.dashboard_balance_even),
+                    // Without a balance there's either nobody to compare with or nothing logged in the period.
+                    text = if (members.count { it.removedAt == null } < 2) {
+                        stringResource(R.string.dashboard_balance_alone)
+                    } else {
+                        stringResource(R.string.dashboard_balance_nothing_logged)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
