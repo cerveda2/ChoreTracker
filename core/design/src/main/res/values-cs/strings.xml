@@ -149,6 +149,7 @@
     <string name="log_sheet_pick_date">Vybrat datum</string>
     <string name="log_sheet_note_hint">Přidat poznámku (nepovinné)</string>
     <string name="log_sheet_submit">Zaznamenat %1$s</string>
+    <string name="log_sheet_edit_chore">Upravit úkol</string>
     <string name="log_sheet_meta_never_done">zatím nesplněno</string>
     <plurals name="log_sheet_meta_frequency">
         <item quantity="one">každý %1$d den</item>

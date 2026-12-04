@@ -66,7 +66,7 @@ internal fun OverdueSection(
                             contentDescription = stringResource(R.string.common_mark_done, stale.choreName),
                         )
                     },
-                    onClick = { onQuickLog(stale.choreId) },
+                    onClick = { onOpenSheet(stale.choreId) },
                     onLongClick = { onOpenSheet(stale.choreId) },
                     belowSubtitle = staleRowLabels(
                         personal = stale.choreId in personalChoreIds,
@@ -123,7 +123,7 @@ internal fun DueSoonSection(
                             contentDescription = stringResource(R.string.common_mark_done, stale.choreName),
                         )
                     },
-                    onClick = { onQuickLog(stale.choreId) },
+                    onClick = { onOpenSheet(stale.choreId) },
                     onLongClick = { onOpenSheet(stale.choreId) },
                     belowSubtitle = staleRowLabels(
                         personal = stale.choreId in personalChoreIds,
