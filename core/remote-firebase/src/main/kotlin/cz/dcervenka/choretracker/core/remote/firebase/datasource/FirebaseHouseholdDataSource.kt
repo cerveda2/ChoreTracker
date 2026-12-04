@@ -9,6 +9,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import com.google.firebase.functions.FirebaseFunctions
@@ -103,6 +104,8 @@ class FirebaseHouseholdDataSource @Inject constructor(
                     }
                     return@addSnapshotListener
                 }
+                // Offline, the first answer can come from the cache alone: wait for the server's.
+                if (snapshot?.isEmptyFromCache() == true) return@addSnapshotListener
                 trySend(snapshot?.documents?.map { it.asMember(currentUserId, householdId) }.orEmpty())
             }
         awaitClose { registration.remove() }
@@ -747,7 +750,9 @@ class FirebaseHouseholdDataSource @Inject constructor(
                 if (!householdDoc.exists()) {
                     AppResult.Success(null)
                 } else {
-                    val members = awaitTask(householdRef.collection(MEMBERS_COLLECTION).get()).documents
+                    val membersSnapshot = awaitTask(householdRef.collection(MEMBERS_COLLECTION).get())
+                    if (membersSnapshot.isEmptyFromCache()) throw IOException("No members cached for $householdId")
+                    val members = membersSnapshot.documents
                         .map { it.asMember(currentUserId = userId, householdId = householdId) }
                     val chores = awaitTask(householdRef.collection(CHORES_COLLECTION).get()).documents
                         .map { it.asChore(householdId) }
@@ -1051,6 +1056,10 @@ internal fun <T> Result<T>.rethrowCancellation(): Result<T> =
 
 internal fun Throwable.isPermissionDenied(): Boolean =
     this is FirebaseFirestoreException && code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+
+// Member docs are written in transactions, which skip the local cache, so it can hold none of a household's members.
+// An empty answer from it says nothing about membership, where an empty list would read as having been removed.
+private fun QuerySnapshot.isEmptyFromCache(): Boolean = isEmpty && metadata.isFromCache
 
 // Whether this copy of another account predates their own change: leaving, or rejoining through a new
 // invite after this copy recorded their departure.

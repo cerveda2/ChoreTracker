@@ -300,6 +300,7 @@
     <string name="settings_firebase_required">Firebase setup required</string>
     <string name="settings_not_configured_summary">Complete app setup first to unlock household settings.</string>
     <string name="settings_no_household_summary">Create or join a household to manage members and chores.</string>
+    <string name="settings_preview_summary">Preview mode. Sign in to save chores and invite others.</string>
 
     <string name="settings_feedback_member_added">Member added</string>
     <string name="settings_feedback_member_deleted">Member removed</string>

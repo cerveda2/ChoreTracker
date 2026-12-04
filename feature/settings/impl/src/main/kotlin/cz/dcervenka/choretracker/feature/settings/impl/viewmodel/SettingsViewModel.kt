@@ -173,6 +173,7 @@ class SettingsViewModel @Inject constructor(
                     userLabel = resolvedName,
                     userEmail = state.user.email,
                     accountDisplayNameInput = accountDisplayNameInput.value,
+                    isPreview = state.user.isPreview,
                 )
             }
             AuthState.RequiresConfiguration -> stateWithSettings.copy(requiresConfiguration = true)

@@ -26,6 +26,7 @@ import cz.dcervenka.choretracker.core.domain.usecase.TransferOwnershipUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.UpdateCurrentMemberDisplayNameUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.UpdateDisplayNameUseCase
 import cz.dcervenka.choretracker.core.domain.usecase.UpdateHouseholdNameUseCase
+import cz.dcervenka.choretracker.core.model.auth.AppUser
 import cz.dcervenka.choretracker.core.model.auth.AuthState
 import cz.dcervenka.choretracker.core.model.error.AppError
 import cz.dcervenka.choretracker.core.model.settings.ReminderSettings
@@ -173,6 +174,23 @@ class SettingsViewModelTest {
             assertThat(authenticated.isSignedOut).isFalse()
             assertThat(authenticated.household?.name).isEqualTo("Home")
             assertThat(authenticated.members).hasSize(2)
+        }
+    }
+
+    @Test
+    fun `a preview user is offered the owner's actions`() = runTest(coroutineRule.dispatcher) {
+        val viewModel = createViewModel()
+        authStateFlow.value = AuthState.Authenticated(AppUser("preview-user", null, "Preview User", isPreview = true))
+        householdFlow.value = sampleHousehold()
+
+        viewModel.uiState.test {
+            awaitItem()
+
+            val preview = awaitItem()
+            assertThat(preview.isPreview).isTrue()
+            assertThat(preview.isOwner).isTrue()
+            assertThat(preview.isManager).isTrue()
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

@@ -112,7 +112,11 @@ class LocalSyncRepository @Inject constructor(
                         .map { it?.id }
                         .distinctUntilChanged()
                         .flatMapLatest { householdId ->
-                            if (householdId == null) emptyFlow() else observeRealtimeUpdates(householdId, user.id)
+                            if (householdId == null) {
+                                emptyFlow()
+                            } else {
+                                observeRealtimeUpdatesOnceUploaded(householdId, user.id)
+                            }
                         }
                 }
             }
@@ -128,6 +132,15 @@ class LocalSyncRepository @Inject constructor(
             }
             .launchIn(syncScope)
     }
+
+    // Rules deny listening to a household that isn't in Firestore yet. A denied members listener reads as having been
+    // removed, which would wipe a household just created here, and Firestore never retries a denied listener.
+    private fun observeRealtimeUpdatesOnceUploaded(householdId: String, userId: String): Flow<Unit> =
+        pendingSyncOperationDao.observeIsFirstUploadPending(householdId)
+            .distinctUntilChanged()
+            .flatMapLatest { isFirstUploadPending ->
+                if (isFirstUploadPending) emptyFlow() else observeRealtimeUpdates(householdId, userId)
+            }
 
     private fun observeRealtimeUpdates(householdId: String, userId: String): Flow<Unit> = merge(
         remoteHouseholdDataSource.observeMembers(householdId, userId)
@@ -293,7 +306,10 @@ class LocalSyncRepository @Inject constructor(
                                 "restoreHouseholdForUser: userId=$userId is not an active member of " +
                                     "household=${snapshot.household.id}",
                             )
-                            if (householdDao.getCurrentHouseholdForUser(userId) != null) {
+                            val localHousehold = householdDao.getCurrentHouseholdForUser(userId)
+                            // Until its first upload lands, a household created here isn't the one fetched: the
+                            // user's remote pointer can still name one they were removed from.
+                            if (localHousehold != null && !isFirstUploadPending(localHousehold.id)) {
                                 database.clearHouseholdData()
                             }
                             AppResult.Success(false)
@@ -304,6 +320,9 @@ class LocalSyncRepository @Inject constructor(
             }
         }.also { if (waitForPersonalChores) personalRestore.join() }
     }
+
+    private suspend fun isFirstUploadPending(householdId: String): Boolean =
+        pendingSyncOperationDao.observeIsFirstUploadPending(householdId).first()
 
     // Not tied to the household, so it runs whatever the household restore found, and only a refresh waits for it; a
     // failure only leaves the local copy as it was.
