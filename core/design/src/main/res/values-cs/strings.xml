@@ -293,8 +293,8 @@
     <string name="settings_theme_light">Světlý</string>
     <string name="settings_theme_dark">Tmavý</string>
     <string name="settings_theme_dynamic_color">Použít barvy z tapety</string>
-    <string name="settings_intro_title">Jak Chore Tracker funguje</string>
-    <string name="settings_intro_description">Krátká prohlídka toho, co aplikace umí</string>
+    <string name="settings_intro_title">Jak aplikace funguje</string>
+    <string name="settings_intro_description">Krátká prohlídka toho, co Chore Tracker umí</string>
     <string name="settings_about_title">O aplikaci</string>
     <string name="settings_about_version">Verze %1$s</string>
     <string name="settings_notifications_title">Oznámení</string>
