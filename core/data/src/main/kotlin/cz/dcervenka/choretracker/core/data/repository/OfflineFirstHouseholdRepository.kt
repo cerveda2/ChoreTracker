@@ -1,5 +1,6 @@
 package cz.dcervenka.choretracker.core.data.repository
 
+import androidx.room.withTransaction
 import cz.dcervenka.choretracker.core.common.AppResult
 import cz.dcervenka.choretracker.core.common.EmptyResult
 import cz.dcervenka.choretracker.core.data.contract.AuthRepository
@@ -26,6 +27,7 @@ import cz.dcervenka.choretracker.core.model.household.HouseholdRestoreStatus
 import cz.dcervenka.choretracker.core.model.household.HouseholdRole
 import cz.dcervenka.choretracker.core.model.household.Invite
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -88,21 +90,9 @@ class OfflineFirstHouseholdRepository @Inject constructor(
                 else -> {
                     if (householdDao.getCurrentHouseholdForUser(user.id) == null) {
                         syncRepository.syncPendingOperations()
-                        Timber.d("observeCurrentHousehold: no local household, restoring for user=${user.id}")
-                        restoreStatus.value = HouseholdRestoreStatus(isRestoring = true)
-                        when (val restoreResult = syncRepository.restoreHouseholdForUser(user.id)) {
-                            is AppResult.Error -> {
-                                Timber.e("observeCurrentHousehold: restore failed - ${restoreResult.error}")
-                                restoreStatus.value = HouseholdRestoreStatus(
-                                    isRestoring = false,
-                                    error = restoreResult.error,
-                                )
-                            }
-                            is AppResult.Success -> {
-                                Timber.d("observeCurrentHousehold: restore succeeded")
-                                restoreStatus.value = HouseholdRestoreStatus()
-                            }
-                        }
+                        // Detached: the collector can be a screen that closes mid-restore, which would cancel it
+                        // and leave isRestoring on with nothing left to turn it off.
+                        scope.async { restoreHousehold(user.id) }.await()
                     } else {
                         restoreStatus.value = HouseholdRestoreStatus()
                         if (!hasRefreshedFromRemoteThisSession) {
@@ -126,6 +116,21 @@ class OfflineFirstHouseholdRepository @Inject constructor(
                     stampCurrentUserDisplayName(user)
                     emitAll(householdDao.observeHouseholdForUser(user.id).map { it?.asModel() })
                 }
+            }
+        }
+    }
+
+    private suspend fun restoreHousehold(userId: String) {
+        Timber.d("observeCurrentHousehold: no local household, restoring for user=$userId")
+        restoreStatus.value = HouseholdRestoreStatus(isRestoring = true)
+        when (val restoreResult = syncRepository.restoreHouseholdForUser(userId)) {
+            is AppResult.Error -> {
+                Timber.e("observeCurrentHousehold: restore failed - ${restoreResult.error}")
+                restoreStatus.value = HouseholdRestoreStatus(isRestoring = false, error = restoreResult.error)
+            }
+            is AppResult.Success -> {
+                Timber.d("observeCurrentHousehold: restore succeeded")
+                restoreStatus.value = HouseholdRestoreStatus()
             }
         }
     }
@@ -175,20 +180,24 @@ class OfflineFirstHouseholdRepository @Inject constructor(
                     inviteCode = invite.code,
                     createdAt = Clock.System.now(),
                 )
-                householdDao.upsert(household)
-                memberDao.upsert(
-                    MemberEntity(
-                        id = UUID.randomUUID().toString(),
-                        householdId = householdId,
-                        userId = user.id,
-                        displayName = ownerDisplayName.ifBlank { user.displayName },
-                        role = HouseholdRole.OWNER.name,
-                        isCurrentUser = true,
-                        email = user.email,
-                    ),
-                )
-                inviteDao.upsert(invite)
-                enqueueOperation("household", householdId, "upsert", household.id)
+                // One transaction, so the real-time listeners never see the household without its queued upload,
+                // which is what makes them wait for it.
+                database.withTransaction {
+                    householdDao.upsert(household)
+                    memberDao.upsert(
+                        MemberEntity(
+                            id = UUID.randomUUID().toString(),
+                            householdId = householdId,
+                            userId = user.id,
+                            displayName = ownerDisplayName.ifBlank { user.displayName },
+                            role = HouseholdRole.OWNER.name,
+                            isCurrentUser = true,
+                            email = user.email,
+                        ),
+                    )
+                    inviteDao.upsert(invite)
+                    enqueueOperation("household", householdId, "upsert", household.id)
+                }
                 scope.launch { syncRepository.syncPendingOperations() }
                 AppResult.Success(household.asModel())
             }

@@ -102,6 +102,7 @@ fun SettingsScreen(
             stringResource(R.string.settings_profile_email_role, uiState.userEmail, roleLabel)
         uiState.userEmail != null -> uiState.userEmail
         uiState.requiresConfiguration -> stringResource(R.string.settings_not_configured_summary)
+        uiState.isPreview -> stringResource(R.string.settings_preview_summary)
         else -> stringResource(R.string.settings_no_household_summary)
     }
     val themeSummary = stringResource(uiState.themeSettings.mode.summaryRes())
@@ -170,7 +171,8 @@ fun SettingsScreen(
                             ),
                             onClick = onOpenMembers,
                         )
-                        uiState.household?.let { household ->
+                        // Preview mode's invite code isn't a real one.
+                        uiState.household?.takeUnless { uiState.isPreview }?.let { household ->
                             HorizontalDivider()
                             val shareMessage = stringResource(R.string.settings_invite_share_message)
                             ChoreListRow(

@@ -145,6 +145,7 @@ class LocalSyncRepositoryTest {
             AppResult.Success(PersonalSnapshot(emptyList(), emptyList()))
         every { authRepository.authState } returns authState
         coEvery { pendingSyncOperationDao.getAll() } returns emptyList()
+        every { pendingSyncOperationDao.observeIsFirstUploadPending(any()) } returns MutableStateFlow(false)
         coEvery { syncStateDao.upsert(any()) } just Runs
         coEvery { householdDao.upsert(any()) } just Runs
         coEvery { memberDao.upsert(any()) } just Runs
@@ -1193,6 +1194,23 @@ class LocalSyncRepositoryTest {
         coVerify { database.clearHouseholdData() }
         coVerify(exactly = 0) { householdDao.upsert(any()) }
         coVerify(exactly = 0) { memberDao.upsert(any()) }
+    }
+
+    @Test
+    fun `restoreHouseholdForUser keeps a household created here whose first upload is pending`() = runTest(
+        coroutineRule.dispatcher,
+    ) {
+        // Fetched through the user's old remote pointer: a household they were removed from.
+        val removedFrom = buildSnapshot(members = emptyList())
+        coEvery { remoteHouseholdDataSource.fetchHouseholdSnapshot("user-1") } returns AppResult.Success(removedFrom)
+        coEvery { householdDao.getCurrentHouseholdForUser("user-1") } returns householdEntity.copy(id = "household-2")
+        every { pendingSyncOperationDao.observeIsFirstUploadPending("household-2") } returns MutableStateFlow(true)
+
+        val result = repository.restoreHouseholdForUser("user-1")
+
+        assertThat((result as AppResult.Success).value).isFalse()
+        coVerify(exactly = 0) { database.clearHouseholdData() }
+        coVerify(exactly = 0) { householdDao.upsert(any()) }
     }
 
     @Test

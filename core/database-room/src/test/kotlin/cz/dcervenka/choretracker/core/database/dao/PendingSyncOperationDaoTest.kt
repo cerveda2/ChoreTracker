@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import cz.dcervenka.choretracker.core.database.database.ChoreTrackerDatabase
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -82,5 +83,19 @@ class PendingSyncOperationDaoTest {
         dao.upsert(pendingSyncOperationEntity("op-2"))
 
         assertThat(dao.pendingCount()).isEqualTo(2)
+    }
+
+    @Test
+    fun `observeIsFirstUploadPending follows only that household's own upsert`() = runTest {
+        dao.upsert(pendingSyncOperationEntity("op-1", "household", "household-1", operationType = "rename"))
+        dao.upsert(pendingSyncOperationEntity("op-2", "member", "household-1", operationType = "upsert"))
+        dao.upsert(pendingSyncOperationEntity("op-3", "household", "household-2", operationType = "upsert"))
+        assertThat(dao.observeIsFirstUploadPending("household-1").first()).isFalse()
+
+        dao.upsert(pendingSyncOperationEntity("op-4", "household", "household-1", operationType = "upsert"))
+        assertThat(dao.observeIsFirstUploadPending("household-1").first()).isTrue()
+
+        dao.delete("op-4")
+        assertThat(dao.observeIsFirstUploadPending("household-1").first()).isFalse()
     }
 }

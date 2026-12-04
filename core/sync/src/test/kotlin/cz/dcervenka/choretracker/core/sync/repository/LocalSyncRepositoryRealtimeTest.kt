@@ -18,6 +18,7 @@ import cz.dcervenka.choretracker.core.model.auth.AppUser
 import cz.dcervenka.choretracker.core.model.auth.AuthState
 import cz.dcervenka.choretracker.core.model.sync.PersonalSnapshot
 import cz.dcervenka.choretracker.core.remote.contract.RemoteHouseholdDataSource
+import cz.dcervenka.choretracker.core.test.mock.sampleMembers
 import cz.dcervenka.choretracker.core.test.rule.TestCoroutineRule
 import io.mockk.MockKAnnotations
 import io.mockk.Runs
@@ -29,6 +30,7 @@ import io.mockk.just
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -92,6 +94,8 @@ class LocalSyncRepositoryRealtimeTest {
         ),
     )
 
+    private val isFirstUploadPending = MutableStateFlow(false)
+
     private val householdEntity = HouseholdEntity(
         id = "household-1",
         name = "Home",
@@ -107,6 +111,7 @@ class LocalSyncRepositoryRealtimeTest {
             AppResult.Success(PersonalSnapshot(emptyList(), emptyList()))
         every { authRepository.authState } returns authState
         coEvery { pendingSyncOperationDao.getAll() } returns emptyList()
+        every { pendingSyncOperationDao.observeIsFirstUploadPending(any()) } returns isFirstUploadPending
         every { remoteHouseholdDataSource.observeMembers(any(), any()) } returns MutableStateFlow(emptyList())
         every { remoteHouseholdDataSource.observeCompletions(any()) } returns MutableStateFlow(emptyList())
         every { remoteHouseholdDataSource.observeInvites(any()) } returns MutableStateFlow(emptyList())
@@ -117,6 +122,10 @@ class LocalSyncRepositoryRealtimeTest {
         coEvery { householdDao.getCurrentHouseholdForUser(any()) } returns null
         every { householdDao.observeHouseholdForUser(any()) } returns MutableStateFlow(null)
         coEvery { database.clearHouseholdData() } just Runs
+        coEvery { memberDao.upsert(any()) } just Runs
+        coEvery { memberDao.getMembers(any()) } returns emptyList()
+        coEvery { completionDao.getCompletions(any()) } returns emptyList()
+        coEvery { inviteDao.getInvites(any()) } returns emptyList()
         LocalSyncRepository(
             authRepository = authRepository,
             householdDao = householdDao,
@@ -154,5 +163,44 @@ class LocalSyncRepositoryRealtimeTest {
 
         coVerify(exactly = 0) { remoteHouseholdDataSource.observeMembers(any(), any()) }
         coVerify(exactly = 0) { remoteHouseholdDataSource.observeCompletions(any()) }
+    }
+
+    @Test
+    fun `real-time sync waits for a household created here to upload`() = runTest(coroutineRule.dispatcher) {
+        every { householdDao.observeHouseholdForUser("user-1") } returns MutableStateFlow(householdEntity)
+        // What the data source emits for a denied listen.
+        every { remoteHouseholdDataSource.observeMembers("household-1", "user-1") } returns flowOf(emptyList())
+        isFirstUploadPending.value = true
+
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { remoteHouseholdDataSource.observeMembers(any(), any()) }
+        coVerify(exactly = 0) { remoteHouseholdDataSource.observeCompletions(any()) }
+        coVerify(exactly = 0) { database.clearHouseholdData() }
+    }
+
+    @Test
+    fun `real-time sync starts once a household created here has uploaded`() = runTest(coroutineRule.dispatcher) {
+        every { householdDao.observeHouseholdForUser("user-1") } returns MutableStateFlow(householdEntity)
+        every { remoteHouseholdDataSource.observeMembers("household-1", "user-1") } returns flowOf(sampleMembers())
+        isFirstUploadPending.value = true
+        advanceUntilIdle()
+
+        isFirstUploadPending.value = false
+        advanceUntilIdle()
+
+        coVerify { memberDao.upsert(match { it.id == "member-1" }) }
+        coVerify(exactly = 1) { remoteHouseholdDataSource.observeCompletions("household-1") }
+        coVerify(exactly = 0) { database.clearHouseholdData() }
+    }
+
+    @Test
+    fun `being denied an uploaded household still clears local data`() = runTest(coroutineRule.dispatcher) {
+        every { householdDao.observeHouseholdForUser("user-1") } returns MutableStateFlow(householdEntity)
+        every { remoteHouseholdDataSource.observeMembers("household-1", "user-1") } returns flowOf(emptyList())
+
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { database.clearHouseholdData() }
     }
 }

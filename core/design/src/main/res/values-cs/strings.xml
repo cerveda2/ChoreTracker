@@ -319,6 +319,7 @@
     <string name="settings_firebase_required">Vyžadováno nastavení Firebase</string>
     <string name="settings_not_configured_summary">Nejprve dokončete nastavení aplikace pro odemknutí nastavení domácnosti.</string>
     <string name="settings_no_household_summary">Vytvořte nebo se připojte k domácnosti pro správu členů a úkolů.</string>
+    <string name="settings_preview_summary">Ukázkový režim. Přihlaste se, abyste mohli ukládat úkoly a zvát ostatní.</string>
 
     <string name="settings_feedback_member_added">Člen přidán</string>
     <string name="settings_feedback_member_deleted">Člen odebrán</string>
