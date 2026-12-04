@@ -32,6 +32,7 @@ import cz.dcervenka.choretracker.feature.settings.impl.viewmodel.SettingsViewMod
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.settingsScreen(
     navController: NavHostController,
+    onOpenIntro: () -> Unit,
 ) {
     composable(route = SettingsDestination.route) {
         val viewModel: SettingsViewModel = hiltViewModel()
@@ -50,6 +51,7 @@ fun NavGraphBuilder.settingsScreen(
             onOpenLanguage = { showLanguageSheet = true },
             onOpenNotifications = { navController.navigate(NotificationSettingsDestination.route) },
             onOpenTheme = { showThemeSheet = true },
+            onOpenIntro = onOpenIntro,
             onSignOut = { viewModel.dispatch(SettingsUiIntent.SignOut) },
         )
 

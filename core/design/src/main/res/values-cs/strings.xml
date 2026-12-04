@@ -29,6 +29,7 @@
 
     <string name="intro_skip">Přeskočit</string>
     <string name="intro_next">Další</string>
+    <string name="intro_done">Hotovo</string>
     <string name="intro_get_started">Začít</string>
     <string name="intro_log_title">Zaznamenejte to jedním klepnutím</string>
     <string name="intro_log_body">Mějte jeden společný seznam úkolů. Když je něco hotové, klepněte na fajfku, nebo klepněte na úkol a vyberte, kdo ho udělal a kdy. Všichni uvidí, kdy se to dělalo naposledy a kdy to zase přijde na řadu.</string>
@@ -292,6 +293,8 @@
     <string name="settings_theme_light">Světlý</string>
     <string name="settings_theme_dark">Tmavý</string>
     <string name="settings_theme_dynamic_color">Použít barvy z tapety</string>
+    <string name="settings_intro_title">Jak Chore Tracker funguje</string>
+    <string name="settings_intro_description">Krátká prohlídka toho, co aplikace umí</string>
     <string name="settings_about_title">O aplikaci</string>
     <string name="settings_about_version">Verze %1$s</string>
     <string name="settings_notifications_title">Oznámení</string>

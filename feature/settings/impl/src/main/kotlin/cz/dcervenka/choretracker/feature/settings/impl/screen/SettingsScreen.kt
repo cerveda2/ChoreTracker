@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
@@ -72,6 +73,7 @@ fun SettingsScreen(
     onOpenLanguage: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenTheme: () -> Unit,
+    onOpenIntro: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     val spacing = LocalSpacing.current
@@ -227,6 +229,13 @@ fun SettingsScreen(
                         )
                         HorizontalDivider()
                         ChoreListRow(
+                            leading = { IconCircle(icon = Icons.AutoMirrored.Outlined.HelpOutline) },
+                            title = stringResource(R.string.settings_intro_title),
+                            subtitle = stringResource(R.string.settings_intro_description),
+                            onClick = onOpenIntro,
+                        )
+                        HorizontalDivider()
+                        ChoreListRow(
                             leading = { IconCircle(icon = Icons.Outlined.Info) },
                             title = stringResource(R.string.settings_about_title),
                             subtitle = stringResource(R.string.settings_about_version, appVersion),
@@ -325,6 +334,7 @@ private fun SettingsScreenPreview() {
             onOpenLanguage = {},
             onOpenNotifications = {},
             onOpenTheme = {},
+            onOpenIntro = {},
             onSignOut = {},
         )
     }

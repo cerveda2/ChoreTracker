@@ -50,6 +50,8 @@ import cz.dcervenka.choretracker.feature.chores.impl.navigation.choresScreen
 import cz.dcervenka.choretracker.feature.chores.impl.navigation.openChoreEditor
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.DashboardDestination
 import cz.dcervenka.choretracker.feature.dashboard.impl.navigation.dashboardScreen
+import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.IntroReplayDestination
+import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.introReplayScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.introScreen
 import cz.dcervenka.choretracker.feature.onboarding.impl.navigation.onboardingScreen
 import cz.dcervenka.choretracker.feature.settings.impl.navigation.HouseholdSettingsDestination
@@ -192,6 +194,7 @@ fun ChoreTrackerRoot(
                     popExitTransition = { fadeOut(tween(300)) },
                 ) {
                     introScreen()
+                    introReplayScreen(navController = navController)
                     authScreen()
                     onboardingScreen(navController = navController)
                     dashboardScreen(
@@ -210,7 +213,10 @@ fun ChoreTrackerRoot(
                     )
                     choresScreen()
                     statsScreen(navController = navController)
-                    settingsScreen(navController = navController)
+                    settingsScreen(
+                        navController = navController,
+                        onOpenIntro = { navController.navigate(IntroReplayDestination.route) },
+                    )
                 }
                 if (rootDestination == RootDestination.Main) {
                     NotificationPermissionRequest(onSettled = { notificationPromptSettled = true })
